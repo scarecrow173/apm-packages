@@ -139,6 +139,10 @@ byte-pinned 配布する生成パイプラインで、fork しない。
   execution-bound（`.apm/state/doc-driven-dev/runs/<run-id>/` 配下の
   Git 管理外 Execution Store）。`test-spec`/`impl`/`exp` は
   migration-only legacy 形式。
+- design ゲートはチェーン所有権モデル: `docs/designs/overview.md` の
+  存在に加え、non-overview design が `status: approved` かつ
+  `relations.realizes` → 対象 spec、さらに ADR の `decides-for` が
+  その design を指す必要がある（spec だけを指す ADR では不通過）。
 - 実行時ソースは `scripts/doc-driven-dev/src/skills/`（TypeScript）。
   build が配布 JS を再生成する。
 
