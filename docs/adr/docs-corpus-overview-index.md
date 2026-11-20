@@ -20,6 +20,7 @@ relations:
     generated: []
   decides-for:
     - "SPEC-03511zkIMO084wf7ChTry1"
+    - "DESIGN-03512ezhx6zoq88JPDmasn"
   supersedes: []
 metadata:
   adr:
