@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "defaults_sha": "sha256:6f6236ec1e431610910c308c7aad5ad28dd2aed77d9fc3e2ec0373e805726c5e",
+  "defaults_sha": "sha256:b638580d1c7b58604b471566aa8bee1914d2f1eca0a63a7fc2ca8b8e5b0f6b5a",
   "roles": [
     { "key": "feature, refactoring", "default": "claude-opus-5-5-xhigh-fast" },
     { "key": "bug-fix", "default": "claude-opus-5-5-xhigh-fast" },
@@ -9,18 +9,18 @@
     { "key": "judgment and prose", "default": "claude-opus-5-5-xhigh-fast" },
     {
       "key": "arena runners",
-      "default": "claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-carbon-high",
+      "default": "claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-neon-xhigh",
       "panel": true
     },
     {
       "key": "arena cross-judge pool",
-      "default": "claude-opus-5-5-high-fast, gemini-4-carbon-high",
+      "default": "claude-opus-5-5-high-fast, gemini-4-neon-xhigh",
       "panel": true
     },
     { "key": "swarm workers", "default": "claude-opus-5-5-high-fast" },
     {
       "key": "interrogate reviewers",
-      "default": "claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-carbon-high",
+      "default": "claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-neon-xhigh",
       "panel": true
     }
   ]
