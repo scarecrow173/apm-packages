@@ -4,8 +4,8 @@ dependencies:
 - repo_url: cursor/plugins
   name: control-cli
   host: github.com
-  resolved_commit: b4a4f6151b8e77f8d71045f09f553a733cf0ed37
-  resolved_ref: b4a4f6151b8e77f8d71045f09f553a733cf0ed37
+  resolved_commit: 0b46ec399d55f2829e88822998f53b84944837d3
+  resolved_ref: 0b46ec399d55f2829e88822998f53b84944837d3
   version: unknown
   virtual_path: cursor-team-kit/skills/control-cli
   is_virtual: true
@@ -22,8 +22,8 @@ dependencies:
 - repo_url: cursor/plugins
   name: control-ui
   host: github.com
-  resolved_commit: b4a4f6151b8e77f8d71045f09f553a733cf0ed37
-  resolved_ref: b4a4f6151b8e77f8d71045f09f553a733cf0ed37
+  resolved_commit: 0b46ec399d55f2829e88822998f53b84944837d3
+  resolved_ref: 0b46ec399d55f2829e88822998f53b84944837d3
   version: unknown
   virtual_path: cursor-team-kit/skills/control-ui
   is_virtual: true
@@ -40,8 +40,8 @@ dependencies:
 - repo_url: cursor/plugins
   name: deslop
   host: github.com
-  resolved_commit: b4a4f6151b8e77f8d71045f09f553a733cf0ed37
-  resolved_ref: b4a4f6151b8e77f8d71045f09f553a733cf0ed37
+  resolved_commit: 0b46ec399d55f2829e88822998f53b84944837d3
+  resolved_ref: 0b46ec399d55f2829e88822998f53b84944837d3
   version: unknown
   virtual_path: cursor-team-kit/skills/deslop
   is_virtual: true
@@ -58,13 +58,13 @@ dependencies:
 - repo_url: cursor/plugins
   name: pstack
   host: github.com
-  resolved_commit: b4a4f6151b8e77f8d71045f09f553a733cf0ed37
-  resolved_ref: b4a4f6151b8e77f8d71045f09f553a733cf0ed37
-  version: 0.15.43
+  resolved_commit: 0b46ec399d55f2829e88822998f53b84944837d3
+  resolved_ref: 0b46ec399d55f2829e88822998f53b84944837d3
+  version: 0.15.46
   virtual_path: harness/pstack/claude-code
   is_virtual: true
   package_type: agent_plugin
-  content_hash: sha256:18b1deefbf57342ae5f679b4102caea5201b86d6da3e4e8e900a2cc23bfefd57
+  content_hash: sha256:94d1fe1b39654180961d640b61357be49fa5c802acac361d14524818d1fccc59
   is_dev: true
   target_subset:
   - copilot
@@ -195,7 +195,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:dc0c3ec5176241b282278f176ae551556dd376544ac2a200decc6213db802fd1
+  content_hash: sha256:29756783e78373c05473a9b925f63cfee440c38442f8cbb5e4934a350c88ec86
 - kind: project-relative
   target: claude
   value: .claude/skills/setup-pstack-devin/scripts/roles.json
@@ -204,7 +204,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:b7e75310e8fd3d28a45359aa036172fcefa5f95f689b9ab5f6105a83016ea9c8
+  content_hash: sha256:36b114e7ae30ccf54d468ba1c34ad14563693f0bcadc83fa8ebfa9dcee66a755
 - kind: project-relative
   target: claude
   value: .claude/skills/setup-pstack-devin/scripts/setup.mjs
@@ -213,7 +213,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:32c40b5696921985296d12d87ca0cfa391d6f5d9a9087c3d32852907e1677e4f
+  content_hash: sha256:e16ecb91f3b45d4cbd4dd708dff4e0de000db32035aabdb52120186442cb0bf0
 - kind: project-relative
   target: legacy
   value: .agents/skills/setup-pstack-devin
@@ -231,7 +231,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:dc0c3ec5176241b282278f176ae551556dd376544ac2a200decc6213db802fd1
+  content_hash: sha256:29756783e78373c05473a9b925f63cfee440c38442f8cbb5e4934a350c88ec86
 - kind: project-relative
   target: legacy
   value: .agents/skills/setup-pstack-devin/scripts/roles.json
@@ -240,7 +240,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:b7e75310e8fd3d28a45359aa036172fcefa5f95f689b9ab5f6105a83016ea9c8
+  content_hash: sha256:36b114e7ae30ccf54d468ba1c34ad14563693f0bcadc83fa8ebfa9dcee66a755
 - kind: project-relative
   target: legacy
   value: .agents/skills/setup-pstack-devin/scripts/setup.mjs
@@ -249,7 +249,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:32c40b5696921985296d12d87ca0cfa391d6f5d9a9087c3d32852907e1677e4f
+  content_hash: sha256:e16ecb91f3b45d4cbd4dd708dff4e0de000db32035aabdb52120186442cb0bf0
 local_deployed_files:
 - .agents/skills/setup-pstack-devin
 - .agents/skills/setup-pstack-devin/SKILL.md
@@ -260,9 +260,9 @@ local_deployed_files:
 - .claude/skills/setup-pstack-devin/scripts/roles.json
 - .claude/skills/setup-pstack-devin/scripts/setup.mjs
 local_deployed_file_hashes:
-  .agents/skills/setup-pstack-devin/SKILL.md: sha256:dc0c3ec5176241b282278f176ae551556dd376544ac2a200decc6213db802fd1
-  .agents/skills/setup-pstack-devin/scripts/roles.json: sha256:b7e75310e8fd3d28a45359aa036172fcefa5f95f689b9ab5f6105a83016ea9c8
-  .agents/skills/setup-pstack-devin/scripts/setup.mjs: sha256:32c40b5696921985296d12d87ca0cfa391d6f5d9a9087c3d32852907e1677e4f
-  .claude/skills/setup-pstack-devin/SKILL.md: sha256:dc0c3ec5176241b282278f176ae551556dd376544ac2a200decc6213db802fd1
-  .claude/skills/setup-pstack-devin/scripts/roles.json: sha256:b7e75310e8fd3d28a45359aa036172fcefa5f95f689b9ab5f6105a83016ea9c8
-  .claude/skills/setup-pstack-devin/scripts/setup.mjs: sha256:32c40b5696921985296d12d87ca0cfa391d6f5d9a9087c3d32852907e1677e4f
+  .agents/skills/setup-pstack-devin/SKILL.md: sha256:29756783e78373c05473a9b925f63cfee440c38442f8cbb5e4934a350c88ec86
+  .agents/skills/setup-pstack-devin/scripts/roles.json: sha256:36b114e7ae30ccf54d468ba1c34ad14563693f0bcadc83fa8ebfa9dcee66a755
+  .agents/skills/setup-pstack-devin/scripts/setup.mjs: sha256:e16ecb91f3b45d4cbd4dd708dff4e0de000db32035aabdb52120186442cb0bf0
+  .claude/skills/setup-pstack-devin/SKILL.md: sha256:29756783e78373c05473a9b925f63cfee440c38442f8cbb5e4934a350c88ec86
+  .claude/skills/setup-pstack-devin/scripts/roles.json: sha256:36b114e7ae30ccf54d468ba1c34ad14563693f0bcadc83fa8ebfa9dcee66a755
+  .claude/skills/setup-pstack-devin/scripts/setup.mjs: sha256:e16ecb91f3b45d4cbd4dd708dff4e0de000db32035aabdb52120186442cb0bf0
