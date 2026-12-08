@@ -24,7 +24,15 @@
       },
       {
         "path": "docs/harness/devin.md",
-        "sha256": "205e419cff7a83bee335cd5d180fcc9825fbd77718e05432e4eda235fb8b1977"
+        "sha256": "b54215312f0c03a6be5b739e115f9995388e116228687601f62d721a3f876cbe"
+      },
+      {
+        "path": "scripts/local-sessions.mjs",
+        "sha256": "2eee4537ef407eccb2f9231d2b9fde9ab217d5e37a7bd7ef86fee80d0ae30605"
+      },
+      {
+        "path": "scripts/local-sessions/db.mjs",
+        "sha256": "7a92a27f54b871b49f302b5e10763a6fefc9f85af68c540899a67934b8f702ca"
       },
       {
         "path": "skills/setup-pstack-devin/SKILL.md",
