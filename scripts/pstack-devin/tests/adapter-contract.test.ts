@@ -16,6 +16,8 @@ test("devin.md exists in overlay with required contract rows", () => {
     "is_background", "resume", "file_attachments", "environment", "cloud",
     "sidekick", "deslop", "control-cli", "control-ui",
     ".devin-plugin/plugin.json", "pstack-models.md", "/pstack:",
+    "local-sessions.mjs", "node:sqlite", "read-only",
+    "--include-parent-workspaces", "no all-workspace search",
   ]) assert.ok(doc.includes(row), `missing row: ${row}`);
   assert.match(doc, /this file is the adapter of record/i);
   assert.match(doc, /Devin never reads \.claude paths or CLAUDE\.md/i);

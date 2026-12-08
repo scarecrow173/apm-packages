@@ -79,6 +79,20 @@ Devin loads every `.md` file in `~/.devin/rules/` per its `trigger` frontmatter,
 | `https://github.com/cursor/plugins/blob/main/pstack/<path>` | `<pstack>/<path>` when that file exists. The plugin ships the skills, `docs/guide/`, and `README.md`. Read the local copy and never fetch it. Give the user the URL when they need a link. |
 | Transcripts in `~/.cursor/projects/<slug>/agent-transcripts/` | Devin keeps session transcripts but has no stable documented path — say so. When a step needs the transcript, report that it cannot be located rather than globbing the home directory. |
 
+## Local session history
+
+`scripts/local-sessions.mjs` is a Devin-only helper for the local sessions database. It does not map a Cursor tool and does not run unless a pstack workflow invokes it.
+
+```bash
+node <pstack>/scripts/local-sessions.mjs probe [--db FILE] [--workspace DIR] [--include-parent-workspaces]
+```
+
+- `probe` uses `node:sqlite` in read-only mode. It never creates a missing database, writes to the database, copies it, attaches another database, loads an extension, or changes the journal mode. For a WAL database it requires existing `-wal` and `-shm` state and reports `unavailable` rather than creating those sidecars.
+- stdout is one JSON envelope. stderr carries only sanitized diagnostics. Do not add row content, secrets, absolute database paths, or absolute workspace paths to either stream.
+- Without `--db`, Windows uses `%APPDATA%\devin\cli\sessions.db`; macOS and Linux use `~/.local/share/devin/cli/sessions.db`. Missing `%APPDATA%` is `missing`, not a home search.
+- `sessions` is required. `message_nodes`, `subagent_heads`, and `tool_call_state` shape capabilities. A missing optional capability is unavailable, not fatal.
+- Workspace matching is mandatory for history commands. There is no all-workspace search. Parent workspaces stay excluded unless `--include-parent-workspaces` is explicit. Descendant working directories are unverified in the current evidence, so the helper fails closed and excludes them.
+
 ## Cursor-only features
 
 Devin has no Cursor Automations, Bugbot, Cursor cloud agents, Cursor custom modes, or Cursor plugin CLI. When a step needs one, put one line in your reply, `Skipped on Devin: <step>. <reason>.`, then go on to the next step. Do not stop, ask, or retry — unless the row is marked ERROR, where you stop and report instead. When a later step needs what a skipped step made, such as a URL or a key, leave a placeholder and name it in the line.

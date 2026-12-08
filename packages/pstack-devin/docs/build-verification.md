@@ -1,5 +1,40 @@
 # Build verification log — generated `devin-plugin/` (issues `#213`/`#214`)
 
+## Local sessions probe overlay (2026-12-08)
+
+Issue `#280` adds two overlay scripts for the read-only local sessions probe
+and refreshes `docs/harness/devin.md`. The regenerated tree has 638 files at
+upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231`: 629 upstream files,
+8 overlay additions, and generated `provenance.json`. The upstream pin did not
+move.
+
+Direct upstream fetches stalled in this Windows environment, so validation used
+a temporary sparse mirror of the exact pinned commit. A per-process
+`url.insteadOf` rewrite served that mirror, and a temporary git template added
+`objects/info/alternates` so fresh `fetch.git` directories could read the
+already fetched SHA-addressed objects without lazy network backfill. No pin,
+upstream configuration, or generated file was hand-edited.
+
+Validation from the worktree root passed:
+
+- `pnpm --dir scripts/pstack-devin run build`: 638 files, upstream tree
+  `345e9e6a7408d5ef3c5467b141ca678be1854231`.
+- `pnpm --dir scripts/pstack-devin run check-generated`: pass, same file count
+  and tree.
+- `pnpm --dir scripts/pstack-devin run verify`: pass. Safety scan 638 files,
+  0 findings; compat audit 635 files, 732 findings, 0 unknowns; link check 0
+  broken and 0 unresolved; role registry 0 unknown and 0 dead; L3 pack match;
+  marketplace checks clean; 195/195 tests passed.
+- `pnpm --dir scripts/pstack-devin run lint:md`: 39 files, 0 issues.
+
+The final generated probe was run once against the real Windows Devin database.
+It returned `status: "ok"`, `complete: true`, all four capabilities available,
+and integer-second evidence for the four supported timestamp columns. The run
+copied no row content or absolute paths. The live database used WAL with existing
+`-wal` and `-shm` state. As documented in `local-history-schema.md`, SQLite can
+update existing shared-memory coordination bytes for a read-only WAL reader;
+the probe refuses inactive WAL state rather than creating missing sidecars.
+
 ## Lean 4 statechart update (2026-12-08)
 
 `apply:update ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8` updated upstream
