@@ -15,7 +15,7 @@ test("devin.md exists in overlay with required contract rows", () => {
     "subagent_general", "subagent_explore", "pstack:poteto-agent", "pstack:comment-sicko",
     "is_background", "resume", "file_attachments", "environment", "cloud",
     "sidekick", "deslop", "control-cli", "control-ui",
-    ".devin-plugin/plugin.json", "pstack-models.md", "/pstack:",
+    ".devin-plugin/plugin.json", "pstack-models.md", "/pstack:", "pstack-inherit",
     "local-sessions.mjs", "node:sqlite", "read-only",
     "--include-parent-workspaces", "no all-workspace search",
   ]) assert.ok(doc.includes(row), `missing row: ${row}`);
@@ -25,6 +25,51 @@ test("devin.md exists in overlay with required contract rows", () => {
   assert.match(doc, /ERROR|error/, "unsupported-required policy present");
   assert.match(doc, /skip/i, "skip policy present");
   assert.match(doc, /alternative|Fallback/i, "alternative policy present");
+});
+
+test("devin/subagents.md carries the local subagent execution contract", () => {
+  const adapter = readFileSync(join(OVERLAY, "docs/harness/devin.md"), "utf8");
+  assert.ok(
+    adapter.includes("docs/harness/devin/subagents.md") ||
+      adapter.includes("devin/subagents.md"),
+    "devin.md must link the detailed subagent contract",
+  );
+
+  const doc = readFileSync(
+    join(OVERLAY, "docs/harness/devin/subagents.md"),
+    "utf8",
+  );
+  for (const row of [
+    "run_subagent", "read_subagent", "agent_id", "resume", "is_background",
+    "foreground", "background", "block=true", "timeout",
+    "requires `task`, `title`, and `profile`", "missing profile key",
+    "profile", "pstack:poteto-agent", "pstack:comment-sicko",
+    "subagent_general", "subagent_explore", "pstack-inherit", "pstack-inherit-ro",
+    "goal", "done predicate", "repo", "ref", "output", "verification",
+    "result format", "worker.md", "SKILL.md", "max-nesting: 3",
+    "worktree", "independent output",
+    "fresh", "ask_user_question", "SQLite", "unverified",
+    "invalid profile", "missing profile", "never treat",
+  ]) assert.ok(doc.includes(row), `missing row: ${row}`);
+  assert.match(doc, /agent_id.*not.*profile|profile.*not.*agent_id/i);
+  assert.match(doc, /do not pass.*model|takes no model/i);
+  assert.match(doc, /unlimited poll|poll/i);
+  assert.match(doc, /parent only/i);
+});
+
+test("compat vocabulary classifies the local subagent collection contract", () => {
+  const byLabel = new Map(VOCABULARY.map((entry) => [entry.label, entry]));
+  for (const label of ["tool:read_subagent", "field:agent_id", "field:is_background"]) {
+    assert.equal(byLabel.get(label)?.cls, "supported", `missing ${label}`);
+  }
+  assert.ok(
+    byLabel.get("tool:read_subagent")?.pattern.test("read_subagent"),
+    "read_subagent pattern must match the live tool name",
+  );
+  assert.ok(
+    byLabel.get("field:agent_id")?.pattern.test("agent_id"),
+    "agent_id pattern must match the live identity field",
+  );
 });
 
 test("poteto-agent overwrite is Devin-native and preserves the read contract", () => {
