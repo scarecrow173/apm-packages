@@ -79,9 +79,11 @@ Devin loads every `.md` file in `~/.devin/rules/` per its `trigger` frontmatter,
 | `~/.cursor/skills/` | Global rules and skills live under the `~/.devin` home root — `~/.devin/rules/` is confirmed; a dedicated global skills dir is `[unverified]`, so prefer project `.devin/skills/`. |
 | `.cursor/rules/*.mdc`, always-applied rules | `~/.devin/rules/<name>.md` with `trigger` frontmatter (`always_on`, `manual`, `model_decision`, `agent`, `glob`), or the project's `AGENTS.md` (`agents-md`) — Devin reads `AGENTS.md` natively. |
 | `https://github.com/cursor/plugins/blob/main/pstack/<path>` | `<pstack>/<path>` when that file exists. The plugin ships the skills, `docs/guide/`, and `README.md`. Read the local copy and never fetch it. Give the user the URL when they need a link. |
-| Transcripts in `~/.cursor/projects/<slug>/agent-transcripts/` | Devin keeps session transcripts but has no stable documented path — say so. When a step needs the transcript, report that it cannot be located rather than globbing the home directory. |
+| Transcripts in `~/.cursor/projects/<slug>/agent-transcripts/` | Devin has no compatible JSONL transcript glob. After pstack opt-in, use the bounded SQLite substitution in [docs/harness/devin/session-history.md](devin/session-history.md). Treat raw-transcript or full-audit requirements that reader cannot prove as partial or unverified, and never glob the home directory or another workspace. |
 
 ## Local session history
+
+The detailed workflow substitution contract is [docs/harness/devin/session-history.md](devin/session-history.md).
 
 `scripts/local-sessions.mjs` is a Devin-only helper for the local sessions database. It does not map a Cursor tool and does not run unless a pstack workflow invokes it.
 

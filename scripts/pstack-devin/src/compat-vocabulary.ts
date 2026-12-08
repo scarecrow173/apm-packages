@@ -43,6 +43,7 @@ export const VOCABULARY: VocabEntry[] = [
   { pattern: /testing_agent/i, label: "devin-only:testing-agent", cls: "devin-only", note: "optional only when locally available; never required for Local control-ui" },
   { pattern: /computer-use/i, label: "devin-only:computer-use", cls: "devin-only", note: "GUI-control skill, not a browser_tab substitute for accessibility or DOM evidence" },
   // --- Paths/settings ---
+  { pattern: /agent-transcripts|~\/\.cursor\/projects/i, label: "path:cursor-transcripts", cls: "alternative", note: "→ bounded local-sessions SQLite adapter; raw/full transcript audit stays partial or unverified" },
   { pattern: /~?\.?\/\.cursor\/|~\/\.cursor/i, label: "path:.cursor", cls: "alternative", note: "map to Devin equivalents per paths table" },
   { pattern: /\.cursor-plugin/i, label: "path:.cursor-plugin", cls: "alternative", note: "→ .devin-plugin/plugin.json" },
   { pattern: /~\/\.claude|\.claude-plugin|CLAUDE\.md|AskUserQuestion|isolation:\s*"worktree"|pstack-models\.md/i, label: "devin-only:claude-adapter", cls: "devin-only", note: "claude-code.md adapter content — not ours to adapt" },
