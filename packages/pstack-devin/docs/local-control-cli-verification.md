@@ -193,5 +193,6 @@ No pre-existing user process was killed.
 | Non-TTY background output collection | PASS | `pipeprobe278` and `outprobe` results above. |
 | Windows TTY initial screen, input, state transition, normal exit in one `shell_id` | NOT VERIFIED / NOT SUPPORTED in this session | `tty: true` was rejected before launch. |
 | `write_to_process` as a non-TTY fallback | FAIL | Both `bytes_input` and `text_input` returned the recorded write failure. |
+| Devin Desktop | NOT VERIFIED | This probe ran in a Devin CLI local session; no Desktop session was available to this worker. |
 
 Contract interpretation chosen: the Devin adapter may describe the schema-supported TTY flow for platforms where `tty: true` is accepted, but Windows evidence must not mark that flow passed until a real session launches it and drives the same `shell_id` to normal exit.
