@@ -15,6 +15,10 @@ covered `skills/`, `playbooks`, `references/`, and user docs for
 
 | Reference | Disposition |
 | --- | --- |
+| `docs/harness/claude-code.md:57` | Claude-adapter-only path mapping. It is not the Devin adapter of record, but the inventory records it because it names transcript paths. |
+| `devin-plugin/README.md` `/automate-me` description | User-facing summary of automate-me transcript mining. Covered by the automate-me row; no separate behavior. |
+| `skills/automate-me/SKILL.md:3` frontmatter | Activation description transcript reference. Covered by the automate-me row; no additional evidence requirement. |
+| `skills/reflect/SKILL.md:3` frontmatter | Activation description transcript reference. Covered by the reflect row; no additional evidence requirement. |
 | `skills/recall/SKILL.md:17-23` | Partially adaptable. Use `list`, `search`, then selected `get`; verify current PR/issue/git state separately. Search misses do not prove absence. |
 | `skills/automate-me/SKILL.md:31-33` | Partially adaptable. Use minimum in-scope `list`/`search`/`get` evidence, never raw transcripts in subagents, and require user approval before edits. |
 | `skills/poteto-mode/playbooks/session-pickup.md:5` | Partially adaptable. Use `list` plus selected `get`; carry state forward without starting or resuming the old session. |
@@ -22,7 +26,7 @@ covered `skills/`, `playbooks`, `references/`, and user docs for
 | `skills/poteto-mode/playbooks/eval.md:22` | Partial. `events` and `subagents` provide bounded evidence, but cannot prove complete transcript adherence or blinding. |
 | `skills/no-prose/SKILL.md:40,46` | Present in this pin. Same partial boundary as eval; zero-contamination certification is unavailable without a sanitized full export. |
 | `skills/show-me-your-work/SKILL.md:57-72` | Partial. Bounded events/subagents can support an audit, but complete transcript matching is unverified. |
-| `skills/poteto-mode/playbooks/worktree-cleanup.md:1,5` and `skills/poteto-mode/scripts/worktree-audit.sh:72-116` | Transcript-scan portion unsupported. The upstream script reads Cursor JSONL files; absence of that evidence must not authorize deletion. |
+| `skills/poteto-mode/playbooks/worktree-cleanup.md:3-5` and `skills/poteto-mode/scripts/worktree-audit.sh:72-116` | Transcript-scan portion unsupported. The upstream script reads Cursor JSONL files; absence of that evidence must not authorize deletion. |
 | `skills/create-verification-skill/SKILL.md:20` | Generic terminal transcript wording, not a Cursor JSONL transcript dependency. No mapping required. |
 | `docs/guide/07-overnight.md` and `docs/guide/09-make-it-yours.md` | Informational references to the same workflow behavior. No separate adapter row required beyond the underlying skills. |
 

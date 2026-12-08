@@ -36,7 +36,7 @@
       },
       {
         "path": "docs/harness/devin/session-history.md",
-        "sha256": "f50cb9497740095024d568f0a33d565849258046467d8c53ff82692e9e733e61"
+        "sha256": "e52a7f3650af3b06ccff8475d99c27ec42d8b66edcfa9dd4258ec42eea9b3d85"
       },
       {
         "path": "docs/harness/devin/subagents.md",
@@ -52,7 +52,7 @@
       },
       {
         "path": "scripts/local-sessions/queries.mjs",
-        "sha256": "13495d277fbba4e1d44269e1d2a487f3c4b9867d7d395f4a3165d54999c14dc2"
+        "sha256": "40f739fab1f96746d85778396132fe4cc8c2c5d91cdf234fdc2a785dd06012e3"
       },
       {
         "path": "scripts/local-sessions/redact.mjs",

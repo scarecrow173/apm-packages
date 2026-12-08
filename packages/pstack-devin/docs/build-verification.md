@@ -1,5 +1,11 @@
 # Build verification log — generated `devin-plugin/` (issues `#213`/`#214`)
 
+## Local history adapter overlay (2026-12-08)
+
+Issues `#282` and its review hardening add the Devin session-history adapter contract and correct history evidence boundaries. The regenerated tree has 644 files at upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231`: 629 upstream files, 14 overlay additions, and generated `provenance.json`. The upstream pin did not move.
+
+Validation after rebasing onto the merged `#281` head passed: `build` and `check-generated` reported the same 644 files and tree; safety scan 644 files, 0 findings; compat audit 641 files, 819 findings, 0 unknowns; link check 0 broken and 0 unresolved; role registry 0 unknown and 0 dead; L3 pack match; 228/228 tests passed; `lint:md` reported 0 issues. Review hardening then added regression coverage for chain-window truncation and removed unproven subagent model evidence; the final focused query suite passed 25/25 before regeneration.
+
 ## Local history query overlay (2026-12-08)
 
 Issue `#281` adds the query and redaction overlay modules and refreshes the local sessions entrypoint, database helper, tests, and schema evidence. Review hardening added regression coverage for source-node caps, subagent argument forms, oversized event payloads, and old spawn correlation. The regenerated tree has 643 files at upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231`: 629 upstream files, 13 overlay additions, and generated `provenance.json`. The upstream pin did not move.

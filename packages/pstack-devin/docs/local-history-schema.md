@@ -222,7 +222,7 @@ LIMIT 1;
 
 The observed Windows rows use `main_chain_id` as a leaf-like head. A bounded structural sample found the referenced node present in the same session and found zero children for that node. Multiple root nodes can exist, so node ID order alone is not a valid transcript order. The command never treats all nodes as a canonical transcript. Sibling branches are excluded because only the parent chain is followed. A repeated node is a cycle, not a duplicate to traverse again.
 
-`get` returns `(id, role, timestamp, sanitizedSnippet)` in chain order. User and assistant text receives a bounded sanitized snippet. System and tool entries keep their chain position with an empty snippet because their content is outside the output policy. Unknown roles, invalid JSON, and rows over the input cap are omitted with counted warnings. `main-head-unknown`, `main-chain-missing`, `main-chain-cycle`, and `node-inspection-cap` all make the result partial with `complete: false`.
+`get` returns `(id, role, timestamp, sanitizedSnippet)` in chain order. User and assistant text receives a bounded sanitized snippet. System and tool entries keep their chain position with an empty snippet because their content is outside the output policy. Unknown roles, invalid JSON, and rows over the input cap are omitted with counted warnings. `main-head-unknown`, `main-chain-missing`, `main-chain-cycle`, `chain-window-truncated`, and `node-inspection-cap` all make the result partial with `complete: false`.
 
 ### `events`
 
@@ -243,7 +243,7 @@ Observed `tool_call_json` values carry `_meta.cognition.ai` metadata, `rawInput`
 
 `subagents --session-id ID` reads `agent_id`, `chain_node_id`, and `updated_at` from `subagent_heads`, ordered by `agent_id` and bounded at the smaller of `limit + 1` and 2001 rows. It never treats `agent_id` as a profile name. Items always report `profile` and `model`, using `unknown` when no measured correlation exists.
 
-The measured correlation key is the tool result extension `metadata.extensions["subagent/agent_id"]`. A correlation is accepted only when that result's `tool_call_id` matches a `run_subagent` tool call in the same session and within the same bounded message window. Then the whitelisted `profile` and optional `model` can be reported from either an object-valued `arguments`/`function.arguments` field or its JSON-string equivalent. The task, title, result body, and other call arguments remain unread by the output projection. Bounded structural probing of the live Windows database showed this extension key and matching `tool_call_id` shape. It did not copy task text or result content.
+The measured correlation key is the tool result extension `metadata.extensions["subagent/agent_id"]`. A correlation is accepted only when that result's `tool_call_id` matches a `run_subagent` tool call in the same session and within the same bounded message window. Then the whitelisted `profile` can be reported from either an object-valued `arguments`/`function.arguments` field or its JSON-string equivalent. A requested `model` argument is input metadata, not evidence of the model that actually ran, so output `model` remains `unknown` without validated runtime evidence. The task, title, result body, and other call arguments remain unread by the output projection. Bounded structural probing of the live Windows database showed this extension key and matching `tool_call_id` shape. It did not copy task text or result content.
 
 ### Query-plan enforcement
 
