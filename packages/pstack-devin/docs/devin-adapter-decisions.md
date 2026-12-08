@@ -167,6 +167,15 @@ route, which cannot express dependencies. Verified by a scratch-consumer
 `apm install`: `is_virtual: true`, `package_type: claude_skill`, deployed
 to `.agents/skills/deslop` + `.claude/skills/deslop`.
 
+**Revised for `control-ui` (2026-12-08, `#279`).** The generic
+`control-ui` fallback is now the Devin Local lane contract in
+`docs/harness/devin/control-ui.md`: probe `browser_tab` in the current
+parent or subagent, use existing repo browser automation when the repo
+already has it, and otherwise report the UI verification unverified. A
+`computer-use` GUI skill is not a `browser_tab` substitute because it does
+not provide accessibility-tree or DOM evidence by itself. This revision
+changes no dependency, upstream pin, or skill packaging decision.
+
 ## 4. `pstack` plugin-name collision
 
 `devin plugins install cursor/plugins#harness/pstack/claude-code` installs

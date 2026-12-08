@@ -37,7 +37,11 @@ export const VOCABULARY: VocabEntry[] = [
   // --- External skills (cursor-team-kit — not Devin-installable) ---
   { pattern: /\bdeslop\b/i, label: "extskill:deslop", cls: "unavailable-external", note: "cursor-team-kit; fallback = plain-words pass" },
   { pattern: /control-cli/i, label: "extskill:control-cli", cls: "unavailable-external", note: "cursor-team-kit; invoke it when visible, otherwise use the Devin exec/write_to_process/get_output contract" },
-  { pattern: /control-ui/i, label: "extskill:control-ui", cls: "unavailable-external", note: "cursor-team-kit; fallback = user-driven verification" },
+  { pattern: /control-ui/i, label: "extskill:control-ui", cls: "unavailable-external", note: "cursor-team-kit; Devin lane = probe browser_tab, then existing repo browser automation, else report unverified" },
+  // --- Devin-local control surfaces introduced by the overlay ---
+  { pattern: /browser_tab/i, label: "devin-only:browser-tab", cls: "devin-only", note: "conditional Devin Desktop browser-control surface; probe the live schema before use" },
+  { pattern: /testing_agent/i, label: "devin-only:testing-agent", cls: "devin-only", note: "optional only when locally available; never required for Local control-ui" },
+  { pattern: /computer-use/i, label: "devin-only:computer-use", cls: "devin-only", note: "GUI-control skill, not a browser_tab substitute for accessibility or DOM evidence" },
   // --- Paths/settings ---
   { pattern: /~?\.?\/\.cursor\/|~\/\.cursor/i, label: "path:.cursor", cls: "alternative", note: "map to Devin equivalents per paths table" },
   { pattern: /\.cursor-plugin/i, label: "path:.cursor-plugin", cls: "alternative", note: "→ .devin-plugin/plugin.json" },
