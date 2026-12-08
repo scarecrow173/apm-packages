@@ -35,6 +35,27 @@ copied no row content or absolute paths. The live database used WAL with existin
 update existing shared-memory coordination bytes for a read-only WAL reader;
 the probe refuses inactive WAL state rather than creating missing sidecars.
 
+## Local subagent contract (2026-12-08)
+
+Issue `#277` added the overlay addition `docs/harness/devin/subagents.md`
+and linked it from `docs/harness/devin.md`. The contract covers exact
+`run_subagent`/`read_subagent` fields, explicit profiles, foreground versus
+background collection, same-task resume, isolated parallel writes, and
+failure handling. The upstream pin stayed
+`ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8`; the upstream tree stayed
+`345e9e6a7408d5ef3c5467b141ca678be1854231`.
+
+After rebasing onto the merged `#280` local-sessions base, the regenerated
+tree has 639 files: 629 upstream files, 9 overlay additions, and generated
+`provenance.json`. Validation used the local bare object cache as a
+transport-only Git rewrite because repeated filtered fetches were slow and
+flaky. Pre-commit-mode `verify` passed on the integrated working tree:
+`check-generated` passed with 639 files, safety scan reported 0 findings,
+compat audit scanned 636 files with 774 findings and 0 unknowns, role
+registry reported 0 unknown and 0 dead, L3 passed, and 197/197 tests
+passed. Live local probes are recorded in
+`docs/local-subagent-verification.md`.
+
 ## Lean 4 statechart update (2026-12-08)
 
 `apply:update ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8` updated upstream

@@ -32,7 +32,8 @@ Cursor `Task` fields map onto `run_subagent` params or the spawned profile.
 | `readonly: true` | `profile: "subagent_explore"`. It is a hard read-only — stronger than Claude's Explore, which kept `Bash`. It has web search but no arbitrary URL fetch and no edit tools. |
 | `readonly: false` | `profile: "subagent_general"` |
 | `run_in_background: true` | `is_background: true` — a `run_subagent` runtime param. `is_background` is not a Devin profile frontmatter field; never write it into `agents/*.md`. |
-| `resume` | `resume` param — pass the previous `agent_id`. |
+| Task result collection | `read_subagent` with the exact `agent_id`; use finite `block=true` waits. Full spawn, profile, foreground/background, collection, and resume contract: [docs/harness/devin/subagents.md](devin/subagents.md). |
+| `resume` | `resume` param — pass the previous `agent_id` only for the same task whose in-agent state is costly to move. |
 | `environment: "local"` | Omit — local is the default and the only place plugin subagents run. |
 | `environment: "cloud"` | ERROR. Plugin subagents load in local Devin agents only — the CLI and Devin Desktop — not in cloud Devin sessions, so no cloud run can load a `pstack:*` profile. Stop and report; never silently substitute a local run when the workflow requires cloud isolation. |
 | `cloud_base_branch: <b>` | Tell the worker to check out `<b>` first (alternative). |
@@ -50,8 +51,8 @@ Cursor `Task` fields map onto `run_subagent` params or the spawned profile.
 | Cursor | Devin |
 | --- | --- |
 | `claude-<family>-<version>-<effort>[-fast]`, such as `claude-opus-5-5-xhigh` | `model:` on the spawning custom profile, or `inherit-parent`. Devin slugs come from `devin models list`; `run_subagent` takes no model param, so a model is pinned by the profile you spawn. |
-| `gemini-*` or another non-Devin slug | Omit `model` so the subagent runs on the session model, and say so. |
-| `auto`, `inherit-parent` | Omit `model` — the subagent inherits the parent model. |
+| `gemini-*` or another non-Devin slug | Use the generated unpinned `pstack-inherit` or `pstack-inherit-ro` profile so the subagent inherits the parent model, and say the requested slug could not be pinned. |
+| `auto`, `inherit-parent` | Spawn the generated unpinned `pstack-inherit` or `pstack-inherit-ro` profile when setup-pstack wrote it. `run_subagent` has no model param, so never pass one. If the profile is absent, report the missing profile instead of inventing it. |
 | `fusion-*` as a subagent model slug | Drop it — Fusion is a lead + `sidekick` pair, not a subagent model. See Routing. |
 | `~/.cursor/rules/pstack-models.mdc` | `~/.devin/rules/pstack-models.md` with `trigger: always_on` frontmatter. Devin loads each `~/.devin/rules/*.md` rule per its `trigger` frontmatter, and `always_on` puts the role lines in every session's context; if they are not there, `read` the file. Written by setup-pstack — `#215`. |
 | Per-role model diversity (arena runners, panels, per-arm models) | `model:`-pinned custom profiles in `agents/` under your Devin config root (`~/.config/devin/` or `%APPDATA%\devin\`) — setup-pstack writes one `pstack-M` profile per detected slug plus a read-only `pstack-M-ro` variant. Spawn `profile: "pstack-M"` so each fan-out entry keeps its own model. |
