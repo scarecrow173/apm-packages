@@ -1,6 +1,6 @@
 # Local history schema evidence
 
-This reference records the sanitized evidence behind the issue `#280` local sessions probe. It contains schema and aggregate metadata only. It does not contain absolute user paths, session titles, message contents, secrets, or raw database rows. The database file path is intentionally omitted.
+This reference records the sanitized evidence behind the issue `#280` local sessions probe and the issue `#281` query commands. It contains schema and aggregate metadata only. It does not contain absolute user paths, session titles, message contents, secrets, or raw database rows. The database file path is intentionally omitted.
 
 ## Evidence context
 
@@ -11,6 +11,7 @@ This reference records the sanitized evidence behind the issue `#280` local sess
 - Access mode: read-only SQLite connection, `PRAGMA query_only = ON`, and a 1000 ms busy timeout.
 - Observed journal mode: `wal`, with existing `-wal` and `-shm` files. The probe refuses a WAL database when either sidecar is absent rather than creating it, reports `unavailable`, does not copy the database, and does not change the journal mode. SQLite requires writable shared-memory control state for live WAL reads; a read-only reader can update existing `-shm` coordination bytes even though it cannot write database content or the WAL.
 - Live probe result: `status: "ok"`, with `sessions`, `messageNodes`, `subagentHeads`, and `toolCallState` available.
+- Live query smoke evidence, recorded only as counts and fixed warning names: `list` returned one visible session with four ambiguous-workspace exclusions; `search` returned five bounded items with node, result, row-input, and ambiguous-workspace partial warnings; `get` returned five visible message items; `events` used `tool_call_state` but returned zero items because 2000 inspected rows had unproven time evidence; `subagents` returned five bounded items. Every command exited 0, had empty stderr, stayed below the envelope and string caps, and copied no title, snippet, identifier, path, or payload into this document.
 - No message or tool payload columns were selected for this document. Timestamp checks used bounded aggregate queries.
 
 macOS and Linux path resolution is implemented from the contract but was not live-probed in this run. The Linux database location remains unverified.

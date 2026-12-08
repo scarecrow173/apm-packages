@@ -1,5 +1,19 @@
 # Build verification log — generated `devin-plugin/` (issues `#213`/`#214`)
 
+## Local history query overlay (2026-12-08)
+
+Issue `#281` adds the query and redaction overlay modules and refreshes the local sessions entrypoint, database helper, tests, and schema evidence. The regenerated tree has 643 files at upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231`: 629 upstream files, 13 overlay additions, and generated `provenance.json`. The upstream pin did not move.
+
+Direct upstream fetches again stalled in this Windows environment. Validation reused the exact pinned commit object store already fetched locally, populated missing content-addressed blobs from the byte-pinned `apm_modules` copy, redirected the upstream URL to a temporary empty local remote only for the fetch step, and used a temporary git template whose `objects/info/alternates` pointed at that object store. The produced tree hash and file count were checked by `check-generated`. No pin, upstream configuration, or generated file was hand-edited.
+
+Validation from the worktree root passed:
+
+- `pnpm --dir scripts/pstack-devin run build`: 643 files, upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231`.
+- `pnpm --dir scripts/pstack-devin run verify`: pass. `check-generated` reported the same 643 files and tree; safety scan 643 files, 0 findings; compat audit 640 files, 805 findings, 0 unknowns; link check 0 broken and 0 unresolved; role registry 0 unknown and 0 dead; L3 pack match; marketplace checks clean; 222/222 tests passed.
+- `pnpm --dir scripts/pstack-devin run lint:md`: 45 files, 0 issues.
+
+The generated query commands were smoke-run once against the real Windows Devin database through the CLI. Recorded evidence is limited to exit codes, fixed warning names, counts, envelope sizes, and stderr emptiness. All five commands exited 0 with empty stderr and sanitized envelopes. `list` returned one visible in-scope session; `search`, `get`, and `subagents` returned bounded partial evidence; `events` returned no events because the inspected rows lacked proven in-window time evidence. No title, snippet, identifier, row content, secret, or absolute path was copied.
+
 ## Local sessions probe overlay (2026-12-08)
 
 Issue `#280` adds two overlay scripts for the read-only local sessions probe
