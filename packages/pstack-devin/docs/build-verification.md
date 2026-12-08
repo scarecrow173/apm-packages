@@ -53,7 +53,7 @@ Validation on Windows used a local bare object cache as the Git transport
 because repeated filtered fetches were slow and flaky; the cache was
 preflighted for all 629 pinned subtree blobs. Results: `build` produced 637
 files; full `verify` passed with safety scan 0 findings, compat audit 634
-files and 772 findings with 0 unknowns, link check 0 broken and 0
+files and 773 findings with 0 unknowns, link check 0 broken and 0
 unresolved, role registry 0 unknown and 0 dead, L3 pack match, and 180/180
 tests; `lint:md` linted 40 files with 0 issues. Live local probes are
 recorded in `docs/local-subagent-verification.md`.
