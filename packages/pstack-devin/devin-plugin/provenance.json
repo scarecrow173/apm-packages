@@ -42,7 +42,7 @@
     "overwrites": [
       {
         "path": "agents/poteto-agent.md",
-        "sha256": "97fd2d2d47493ab9459ada9006bba74af6d759e7055b1b17740ee8d03e5d6753",
+        "sha256": "b00b625d699a3476e57acc375d4e6681e2202c85ea05db1f656a31082b896958",
         "upstreamSha256": "369065b46c217a5898cb1a400652c3399449252f4d5dbf8937eb8d4922d3cf6b"
       },
       {
