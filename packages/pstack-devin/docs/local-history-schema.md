@@ -36,7 +36,7 @@ Capability tables are not fatal when absent or mismatched. The probe marks only 
 | --- | --- | --- |
 | `messageNodes` | `message_nodes` | `session_id`, `node_id`, `parent_node_id`, `chat_message`, `created_at` |
 | `subagentHeads` | `subagent_heads` | `session_id`, `agent_id`, `chain_node_id`, `updated_at` |
-| `toolCallState` | `tool_call_state` | `session_id`, `tool_call_id`, `tool_call_json`, `tool_call_update_json` |
+| `toolCallState` | `tool_call_state` | `session_id`, `tool_call_id`, `tool_call_json`, `tool_call_update_json`, `source_node_ids` |
 
 Schema detection uses fixed table names in `sqlite_master` and `PRAGMA table_info`. It never interpolates a user-supplied schema, table, column, or index name into SQL. Probe output reports only normalized SQLite affinity categories; database-controlled declared-type text is not copied into the envelope.
 
@@ -132,8 +132,8 @@ The scope helper uses this conservative policy:
 4. Accept exact workspace matches.
 5. Exclude ancestor workspaces unless the caller passes `--include-parent-workspaces`.
 6. Exclude descendant working directories until real workspace semantics are verified.
-7. Fail closed when a workspace token is relative, malformed, ambiguous, or part of a mixed workspace set outside the selected scope.
-8. Provide no all-workspace search mode.
+7. Fail closed when a workspace token is relative, malformed, ambiguous, or part of a mixed workspace set outside the selected scope. `workspace_dirs` is either null or a JSON array of nonempty strings. A valid empty array means only that no additional roots are recorded; it does not erase `working_directory`. An empty string, invalid JSON, a non-array, or an empty entry is malformed, excludes the session, and adds an `ambiguous-workspace` count rather than silently looking absent.
+8. Provide no all-workspace search mode. Explicit `--workspace ""` is invalid rather than another spelling of the current directory.
 
 This is deliberately stricter than path containment. A later issue can relax descendant handling only after aggregate evidence shows what `working_directory` and `workspace_dirs` mean.
 
@@ -151,7 +151,7 @@ Common query parameters:
 | `--query` | None | Required nonempty literal for `search` |
 | `--session-id` | None | Required nonempty ID for `get`, `events`, and `subagents` |
 
-The time window uses Unix seconds and `last_activity_at` for session visibility. Message rows also honor the window for `search` and `get` output. `events` has no timestamp column in `tool_call_state`; it derives timestamps only from demonstrated `source_node_ids` references and omits the field when no in-session evidence exists. `subagents` filters `subagent_heads.updated_at` by the window.
+The time window uses Unix seconds and `last_activity_at` for session visibility. Message rows also honor the window for `search` and `get` output. `events` has no timestamp column in `tool_call_state`; it derives timestamps only from demonstrated in-session `source_node_ids` references. An event without that time evidence is omitted with an `event-time-unproven` warning because its position inside the window cannot be proven. `subagents` filters `subagent_heads.updated_at` by the window.
 
 Shared limits:
 
@@ -160,7 +160,8 @@ Shared limits:
 | Candidate sessions inspected | 100 | `candidate-session-cap` |
 | Returned items | `--limit` | `result-limit` |
 | Message-like rows inspected per session | 2000 | `node-inspection-cap` |
-| Input bytes per JSON or title field | 256 KiB | `row-input-cap:<count>` |
+| Input bytes per selected text or JSON field | 256 KiB | `row-input-cap:<count>` |
+| Event source node IDs correlated per row | 8 | `source-node-cap:<count>` |
 | Output characters per string | 512 | Unicode-safe clipping |
 | Serialized stdout envelope | 64 KiB | `output-json-cap` |
 
@@ -224,7 +225,7 @@ The observed Windows rows use `main_chain_id` as a leaf-like head. A bounded str
 
 ### `events`
 
-`events --session-id ID` uses `tool_call_state` when that capability is available. It does not infer events when the table or index evidence is absent. The row query constrains the session, orders by `tool_call_id`, and stops at the smaller of `limit + 1` and 2001 rows. JSON payloads are length-checked in SQL before retrieval.
+`events --session-id ID` uses `tool_call_state` when that capability is available. It does not infer events when the table or index evidence is absent. The row query constrains the session, orders by `tool_call_id`, and reads at most 2001 rows because rows without proven timestamps are filtered after retrieval. JSON payloads are length-checked in SQL before retrieval. `source_node_ids` is required for capability availability because it is the only demonstrated time-evidence link; at most eight demonstrated IDs per row are correlated, with excess IDs reported through `source-node-cap:<count>`.
 
 Only these fields are output:
 
@@ -232,7 +233,7 @@ Only these fields are output:
 | --- | --- |
 | `callId` | The table key `tool_call_id` |
 | `toolName` | `_meta["cognition.ai/inferenceToolName"]`, a direct name field, or `unknown` |
-| `timestamp` | Earliest demonstrated in-session `source_node_ids` message timestamp, or omitted |
+| `timestamp` | Earliest demonstrated in-session `source_node_ids` message timestamp; rows without it are omitted |
 | `state` | Direct `status` evidence, or `unknown` |
 
 Observed `tool_call_json` values carry `_meta.cognition.ai` metadata, `rawInput`, locations, and sometimes shell or file data. Observed `tool_call_update_json` values carry `status` and sometimes result content. Arguments, results, environment values, shell text, file content, raw JSON, and titles are not output. A mismatch between a payload `toolCallId` and the table key adds `tool-call-id-mismatch` and makes the result partial.
@@ -241,11 +242,11 @@ Observed `tool_call_json` values carry `_meta.cognition.ai` metadata, `rawInput`
 
 `subagents --session-id ID` reads `agent_id`, `chain_node_id`, and `updated_at` from `subagent_heads`, ordered by `agent_id` and bounded at the smaller of `limit + 1` and 2001 rows. It never treats `agent_id` as a profile name. Items always report `profile` and `model`, using `unknown` when no measured correlation exists.
 
-The measured correlation key is the tool result extension `metadata.extensions["subagent/agent_id"]`. A correlation is accepted only when that result's `tool_call_id` matches a `run_subagent` tool call in the same session. Then the whitelisted `arguments.profile` and optional `arguments.model` from that call can be reported. The task, title, result body, and other call arguments remain unread by the output projection. Bounded structural probing of the live Windows database showed this extension key and matching `tool_call_id` shape. It did not copy task text or result content.
+The measured correlation key is the tool result extension `metadata.extensions["subagent/agent_id"]`. A correlation is accepted only when that result's `tool_call_id` matches a `run_subagent` tool call in the same session and within the same bounded message window. Then the whitelisted `profile` and optional `model` can be reported from either an object-valued `arguments`/`function.arguments` field or its JSON-string equivalent. The task, title, result body, and other call arguments remain unread by the output projection. Bounded structural probing of the live Windows database showed this extension key and matching `tool_call_id` shape. It did not copy task text or result content.
 
 ### Query-plan enforcement
 
-Every read of `message_nodes`, `tool_call_state`, or `subagent_heads` is first prepared through `EXPLAIN QUERY PLAN` with bound parameters. The implementation accepts the plan only when SQLite reports a `SEARCH` line for the table and no `SCAN` line for that table. The accepted indexed shapes are represented by:
+Every read of `message_nodes`, `tool_call_state`, or `subagent_heads` is first prepared through `EXPLAIN QUERY PLAN` with bound parameters. The implementation accepts the plan only when SQLite reports a `SEARCH` line for the table containing the expected equality constraint, and no `SCAN` line for that table. Chain traversal requires both `session_id=?` and `node_id=?` in one indexed lookup. The accepted indexed shapes are represented by:
 
 ```text
 SEARCH message_nodes USING INDEX ... (session_id=?)
@@ -258,7 +259,7 @@ If the index evidence is absent, the command returns empty or partial output wit
 
 ### Output policy
 
-`redact.mjs` is the single output-policy authority for the serialized envelope. It recursively sanitizes output strings, clips them without splitting Unicode code points, converts workspace paths to workspace-relative form when they are needed, replaces workspace-outside absolute paths, and fits the envelope to 64 KiB by dropping items from the stable tail. It redacts authorization headers, password-like key-values, API key and token key-values, uppercase environment assignments, bearer tokens, URL userinfo credentials, private-key blocks, and common GitHub, OpenAI, and AWS credential patterns.
+`redact.mjs` is the single output-policy authority for the serialized envelope. It recursively sanitizes output strings, clips them without splitting Unicode code points, converts workspace paths to workspace-relative form when they are needed, replaces workspace-outside absolute paths, and fits the envelope to 64 KiB by dropping items from the stable tail. It redacts plain or JSON-quoted authorization headers, password-like key-values, API key and token key-values, uppercase environment assignments, bearer tokens, URL userinfo credentials, private-key blocks, and common GitHub, OpenAI, and AWS credential patterns.
 
 Redaction is not a claim that every unknown secret format can be recognized. The stronger control is field selection: commands do not project system prompt content, tool arguments, tool result content, raw JSON, environment blobs, or full transcripts in the first place. Diagnostics use fixed status and reason strings. They do not include database paths, workspace paths, query text, session content, or exception messages.
 

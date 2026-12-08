@@ -89,6 +89,7 @@ const TABLE_SPECS = Object.freeze([
       tool_call_id: "TEXT",
       tool_call_json: "TEXT",
       tool_call_update_json: "TEXT",
+      source_node_ids: "TEXT",
     }),
   }),
 ]);
@@ -271,14 +272,23 @@ export function explainQueryPlan(db, sql, params = []) {
     .map((row) => String(row.detail ?? ""));
 }
 
-export function planUsesIndexedSearch(planDetails, table) {
+export function planUsesIndexedSearch(
+  planDetails,
+  table,
+  requiredConstraints = [],
+) {
   const scanPrefix = `SCAN ${table}`.toUpperCase();
   const searchPrefix = `SEARCH ${table}`.toUpperCase();
   let hasSearch = false;
   for (const detail of planDetails) {
     const normalized = detail.toUpperCase();
     if (normalized.startsWith(scanPrefix)) return false;
-    if (normalized.startsWith(searchPrefix)) hasSearch = true;
+    if (normalized.startsWith(searchPrefix)) {
+      hasSearch = true;
+      for (const column of requiredConstraints) {
+        if (!normalized.includes(`${column}=?`.toUpperCase())) return false;
+      }
+    }
   }
   return hasSearch;
 }
@@ -572,7 +582,13 @@ function prepareScopeInput(input, { platform }) {
       value = value.slice(4);
     }
   }
-  if (!api.isAbsolute(api.normalize(value))) {
+  const normalized = api.normalize(value);
+  if (!api.isAbsolute(normalized)) {
+    return { ok: false, reason: "relative-path" };
+  }
+  if (
+    windows && /^[\\/]/.test(normalized) && !normalized.startsWith("\\\\")
+  ) {
     return { ok: false, reason: "relative-path" };
   }
   return { ok: true, path: value };
@@ -643,7 +659,10 @@ function workspaceTokens(session, { platform, realpath }) {
   }
 
   const workspaceDirs = session.workspaceDirs;
-  if (workspaceDirs !== undefined && workspaceDirs !== null && workspaceDirs !== "") {
+  if (workspaceDirs !== undefined && workspaceDirs !== null) {
+    if (typeof workspaceDirs !== "string") {
+      return { ok: false, reason: "ambiguous-workspace" };
+    }
     let parsed;
     try {
       parsed = JSON.parse(workspaceDirs);

@@ -18,19 +18,29 @@ function redactKnownCredentialPatterns(text) {
   return text
     .replace(PRIVATE_KEY_RE, REDACTED_SECRET)
     .replace(/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{8,}\b/g, REDACTED_SECRET)
+    .replace(/\bgithub_pat_[A-Za-z0-9_]{8,}\b/g, REDACTED_SECRET)
     .replace(/\bsk-[A-Za-z0-9_-]{12,}\b/g, REDACTED_SECRET)
     .replace(/\bAKIA[0-9A-Z]{12,20}\b/g, REDACTED_SECRET)
     .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, `Bearer ${REDACTED_SECRET}`)
-    .replace(/\b(https?:\/\/)[^\s/@:]+:[^\s/@]+@/gi, `$1${REDACTED_SECRET}@`);
+    .replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/@:]+:[^\s/@]+@/gi, `$1${REDACTED_SECRET}@`);
 }
 
 function redactCredentialKeyValues(text) {
   let out = text.replace(
-    /\b(authorization\s*[:=]\s*)(?:basic\s+|bearer\s+)?[^\s,;"'`]+/gi,
-    (_match, key) => `${key}${REDACTED_SECRET}`,
+    /\b(authorization["']?\s*[:=]\s*)(["']?)(?:basic\s+|bearer\s+)?[^\s,;"'`]+/gi,
+    (_match, key, quote) => `${key}${quote}${REDACTED_SECRET}`,
+  );
+  const keyPattern = String.raw`(?:api[-_ ]?key|access[-_ ]?token|refresh[-_ ]?token|token|password|passwd|secret|client[-_ ]?secret|cookie)`;
+  out = out.replace(
+    new RegExp(String.raw`\b((?:${keyPattern})["']?\s*[:=]\s*)"(?:\\.|[^"\\])*"`, "gi"),
+    (_match, key) => `${key}"${REDACTED_SECRET}"`,
   );
   out = out.replace(
-    /\b((?:api[-_ ]?key|access[-_ ]?token|refresh[-_ ]?token|token|password|passwd|secret|client[-_ ]?secret|cookie)\s*[:=]\s*)(["']?)[^\s,;"'`]+/gi,
+    new RegExp(String.raw`\b((?:${keyPattern})["']?\s*[:=]\s*)'(?:\\.|[^'\\])*'`, "gi"),
+    (_match, key) => `${key}'${REDACTED_SECRET}'`,
+  );
+  out = out.replace(
+    new RegExp(String.raw`\b((?:${keyPattern})["']?\s*[:=]\s*)(["']?)[^\s,;"'` + "`" + String.raw`]+`, "gi"),
     (_match, key, quote) => `${key}${quote}${REDACTED_SECRET}`,
   );
   out = out.replace(
@@ -100,16 +110,19 @@ function redactAbsolutePaths(text, workspaceRoot) {
   });
 }
 
-export function redactText(value, { workspaceRoot } = {}) {
+export function redactText(value, { workspaceRoot, maxChars = OUTPUT_STRING_MAX_CHARS } = {}) {
   if (typeof value !== "string") return value;
   let text = redactKnownCredentialPatterns(value);
   text = redactCredentialKeyValues(text);
   text = redactAbsolutePaths(text, workspaceRoot);
-  return clipUnicode(text);
+  return clipUnicode(text, maxChars);
 }
 
 export function sanitizeOutput(value, options = {}) {
   if (typeof value === "string") return redactText(value, options);
+  if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) {
+    return "[redacted-nonstring]";
+  }
   if (Array.isArray(value)) {
     return value.map((entry) => sanitizeOutput(entry, options));
   }

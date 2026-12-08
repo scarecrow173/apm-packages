@@ -4,6 +4,7 @@ import {
   sessionMatchesWorkspace,
   tableColumnNames,
 } from "./db.mjs";
+import { redactText } from "./redact.mjs";
 
 export const DEFAULT_DAYS = 7;
 export const MIN_DAYS = 1;
@@ -76,9 +77,9 @@ function timeUnitVerified(ctx, table, column) {
   return false;
 }
 
-function ensureIndexedPlan(ctx, table, sql, params) {
+function ensureIndexedPlan(ctx, table, sql, params, requiredConstraints = ["session_id"]) {
   const plan = explainQueryPlan(ctx.db, sql, params);
-  if (planUsesIndexedSearch(plan, table)) return true;
+  if (planUsesIndexedSearch(plan, table, requiredConstraints)) return true;
   fail(ctx, `query-plan-unbounded:${table}`);
   return false;
 }
@@ -134,14 +135,18 @@ function rowToSession(row) {
 
 function sessionInScope(ctx, session) {
   if (session.workingDirectoryCapped || session.workspaceDirsCapped) return false;
-  return sessionMatchesWorkspace(
+  const match = sessionMatchesWorkspace(
     {
       workingDirectory: session.workingDirectory,
       workspaceDirs: session.workspaceDirs,
     },
     ctx.workspacePath,
     { includeParentWorkspaces: ctx.includeParentWorkspaces },
-  ).inScope;
+  );
+  if (!match.inScope && match.reason === "ambiguous-workspace") {
+    skipped(ctx, "ambiguous-workspace");
+  }
+  return match.inScope;
 }
 
 function noteSessionInputCaps(ctx, rows) {
@@ -262,15 +267,38 @@ function ensureMessageNodePlan(ctx) {
     ROW_INPUT_CAP_BYTES,
     "session-for-plan",
     0,
-  ]);
+  ], ["session_id", "node_id"]);
 }
 
 function readMessageWindow(ctx, sessionId) {
-  if (!ensureMessageScanPlan(ctx)) return [];
+  if (!ensureMessageScanPlan(ctx)) return null;
   const rows = ctx.db.prepare(MESSAGE_SCAN_SQL).all(
     ROW_INPUT_CAP_BYTES,
     sessionId,
     ctx.cutoffSeconds,
+    NODE_INSPECTION_CAP + 1,
+  );
+  if (rows.length > NODE_INSPECTION_CAP) {
+    fail(ctx, "node-inspection-cap");
+    rows.length = NODE_INSPECTION_CAP;
+  }
+  return rows;
+}
+
+const MESSAGE_CORRELATION_SCAN_SQL = `${MESSAGE_SELECT}
+  WHERE session_id = ?
+  ORDER BY node_id ASC
+  LIMIT ?`;
+
+function readCorrelationWindow(ctx, sessionId) {
+  if (!ensureIndexedPlan(ctx, "message_nodes", MESSAGE_CORRELATION_SCAN_SQL, [
+    ROW_INPUT_CAP_BYTES,
+    "session-for-plan",
+    NODE_INSPECTION_CAP + 1,
+  ])) return null;
+  const rows = ctx.db.prepare(MESSAGE_CORRELATION_SCAN_SQL).all(
+    ROW_INPUT_CAP_BYTES,
+    sessionId,
     NODE_INSPECTION_CAP + 1,
   );
   if (rows.length > NODE_INSPECTION_CAP) {
@@ -322,7 +350,8 @@ function messageText(message) {
       if (typeof entry === "string") parts.push(entry);
       else if (
         entry !== null && typeof entry === "object" &&
-        typeof entry.text === "string"
+        typeof entry.text === "string" &&
+        (entry.type === undefined || entry.type === "text")
       ) {
         parts.push(entry.text);
       }
@@ -389,7 +418,7 @@ function searchCommand(ctx, query) {
     if (typeof session.title === "string" && literalIndex(session.title, query) >= 0) {
       if (!addLimitedItem(ctx, items, {
         sessionId: session.id,
-        snippet: snippetAround(session.title, query),
+        snippet: snippetAround(redactText(session.title, { workspaceRoot: ctx.workspacePath, maxChars: Infinity }), query),
       })) {
         stop = true;
         continue;
@@ -398,7 +427,7 @@ function searchCommand(ctx, query) {
 
     if (!messagesAvailable) continue;
     const rows = readMessageWindow(ctx, session.id);
-    if (rows.length === 0 && !ctx.complete) {
+    if (rows === null) {
       stop = true;
       continue;
     }
@@ -413,7 +442,7 @@ function searchCommand(ctx, query) {
         nodeId: row.node_id,
         role: message.role,
         timestamp: row.created_at,
-        snippet: snippetAround(body, query),
+        snippet: snippetAround(redactText(body, { workspaceRoot: ctx.workspacePath, maxChars: Infinity }), query),
       })) {
         stop = true;
         break;
@@ -512,7 +541,7 @@ function getCommand(ctx, sessionId) {
           role: message.role,
           timestamp: row.created_at,
           sanitizedSnippet: message.role === "user" || message.role === "assistant"
-            ? snippetStart(body)
+            ? snippetStart(redactText(body, { workspaceRoot: ctx.workspacePath, maxChars: Infinity }))
             : "",
         });
       }
@@ -607,7 +636,7 @@ function sourceNodeIds(ctx, row) {
       skipped(ctx, "invalid-json");
       return [];
     }
-    return value.filter((entry) => Number.isInteger(entry)).slice(0, 8);
+    return value.filter((entry) => Number.isInteger(entry));
   } catch {
     skipped(ctx, "invalid-json");
     return [];
@@ -652,11 +681,21 @@ function eventsCommand(ctx, sessionId) {
       ROW_INPUT_CAP_BYTES,
       ROW_INPUT_CAP_BYTES,
       session.id,
-      Math.min(NODE_INSPECTION_CAP + 1, ctx.limit + 1),
+      NODE_INSPECTION_CAP + 1,
     );
+    if (rows.length > NODE_INSPECTION_CAP) {
+      fail(ctx, "node-inspection-cap");
+      rows.length = NODE_INSPECTION_CAP;
+    }
 
     const items = [];
     for (const row of rows) {
+      const timestamp = timestampForToolCall(ctx, session.id, row);
+      if (timestamp === undefined) {
+        skipped(ctx, "event-time-unproven");
+        continue;
+      }
+      if (timestamp < ctx.cutoffSeconds) continue;
       if (items.length >= ctx.limit) {
         fail(ctx, "result-limit");
         break;
@@ -677,8 +716,7 @@ function eventsCommand(ctx, sessionId) {
         state: nestedString(update, ["status"]) ??
           nestedString(initial, ["status"]) ?? "unknown",
       };
-      const timestamp = timestampForToolCall(ctx, session.id, row);
-      if (timestamp !== undefined) item.timestamp = timestamp;
+      item.timestamp = timestamp;
       items.push(item);
     }
 
@@ -716,9 +754,9 @@ function toolCallName(call) {
 function subagentCorrelations(ctx, sessionId) {
   const correlations = new Map();
   if (ctx.schema.capabilities.messageNodes !== "available") return correlations;
-  if (!ensureMessageScanPlan(ctx)) return correlations;
   const rows = readMessageWindow(ctx, sessionId);
-  const spawnCalls = new Map();
+  if (rows === null) return correlations;
+  const messages = [];
   for (const row of rows) {
     if (row.input_bytes > ROW_INPUT_CAP_BYTES || row.chat_message === null) {
       skipped(ctx, "row-input-cap");
@@ -729,29 +767,34 @@ function subagentCorrelations(ctx, sessionId) {
       skipped(ctx, "invalid-json");
       continue;
     }
-    if (message.role === "assistant" && Array.isArray(message.tool_calls)) {
-      for (const call of message.tool_calls) {
-        if (toolCallName(call) !== "run_subagent") continue;
-        const callId = nestedString(call, ["id"]) ??
-          nestedString(call, ["tool_call_id"]) ??
-          nestedString(call, ["call_id"]);
-        if (callId === undefined) continue;
-        spawnCalls.set(callId, {
-          profile: nestedString(call, ["arguments", "profile"]),
-          model: nestedString(call, ["arguments", "model"]),
-        });
-      }
+    messages.push(message);
+  }
+
+  const spawnCalls = new Map();
+  for (const message of messages) {
+    if (message.role !== "assistant" || !Array.isArray(message.tool_calls)) continue;
+    for (const call of message.tool_calls) {
+      if (toolCallName(call) !== "run_subagent") continue;
+      const callId = nestedString(call, ["id"]) ??
+        nestedString(call, ["tool_call_id"]) ??
+        nestedString(call, ["call_id"]);
+      if (callId === undefined) continue;
+      spawnCalls.set(callId, {
+        profile: nestedString(call, ["arguments", "profile"]),
+        model: nestedString(call, ["arguments", "model"]),
+      });
     }
-    if (message.role === "tool" && typeof message.tool_call_id === "string") {
-      const agentId = nestedString(message, [
-        "metadata",
-        "extensions",
-        "subagent/agent_id",
-      ]);
-      if (agentId === undefined || correlations.has(agentId)) continue;
-      const spawn = spawnCalls.get(message.tool_call_id);
-      if (spawn !== undefined) correlations.set(agentId, spawn);
-    }
+  }
+  for (const message of messages) {
+    if (message.role !== "tool" || typeof message.tool_call_id !== "string") continue;
+    const agentId = nestedString(message, [
+      "metadata",
+      "extensions",
+      "subagent/agent_id",
+    ]);
+    if (agentId === undefined || correlations.has(agentId)) continue;
+    const spawn = spawnCalls.get(message.tool_call_id);
+    if (spawn !== undefined) correlations.set(agentId, spawn);
   }
   return correlations;
 }

@@ -83,6 +83,7 @@ function parseArgs(argv) {
   }
 
   if (parsed.days === undefined || parsed.limit === undefined) return null;
+  if (parsed.workspace !== undefined && parsed.workspace.length === 0) return null;
   if (parsed.query !== undefined && parsed.query.length === 0) return null;
   if (parsed.sessionId !== undefined && parsed.sessionId.length === 0) return null;
 

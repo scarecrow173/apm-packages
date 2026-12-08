@@ -24,6 +24,8 @@ const SECRET = "fixture-secret-token-9f8e7d6c5b4a";
 const GITHUB_TOKEN = "ghp_1234567890abcdefghijklmn";
 const OPENAI_TOKEN = "sk-1234567890abcdefghijklmn";
 const AWS_KEY = "AKIA1234567890ABCD";
+const JSON_TOKEN = "json-token-value-12345";
+const JSON_PASSWORD = "json-password-value-12345";
 
 function nowSeconds(): number {
   return Math.floor(Date.now() / 1000);
@@ -230,6 +232,39 @@ test("search treats quotes, percent, underscore, SQL-like text, and Unicode as l
   assert.equal(caseInsensitive.json.data.items[0].role, "assistant");
 });
 
+test("search reads only text content blocks and does not treat thinking or tool payloads as body evidence", () => {
+  const root = tmpdir();
+  const workspace = path.join(root, "workspace");
+  fs.mkdirSync(workspace, { recursive: true });
+  const dbFile = path.join(root, "sessions.db");
+  const db = createQueryFixtureDatabase(dbFile);
+  const now = nowSeconds();
+  addVisibleSession(db, workspace, { id: "content-blocks" });
+  addMessage(db, {
+    sessionId: "content-blocks",
+    nodeId: 1,
+    createdAt: now - 1,
+    role: "assistant",
+    content: [
+      { type: "text", text: "visible needle" },
+      { type: "thinking", text: `thinking ${SECRET}` },
+      { type: "tool_result", text: `tool payload ${SECRET}` },
+    ],
+  });
+  db.close();
+
+  const hit = runCli(["search", "--db", dbFile, "--workspace", workspace, "--query", "needle"]);
+  assertSuccess(hit);
+  assert.equal(hit.json.data.items.length, 1);
+  assert.ok(hit.json.data.items[0].snippet.includes("visible needle"));
+  assert.ok(!hit.stdout.includes("thinking"));
+  assert.ok(!hit.stdout.includes("tool payload"));
+
+  const secretSearch = runCli(["search", "--db", dbFile, "--workspace", workspace, "--query", SECRET]);
+  assertSuccess(secretSearch);
+  assert.deepEqual(secretSearch.json.data.items, []);
+});
+
 test("search finds title matches without a node identity and truncates by limit as a partial result", () => {
   const root = tmpdir();
   const workspace = path.join(root, "workspace");
@@ -320,6 +355,57 @@ test("explicit session ids cannot cross hidden, scope, parent, descendant, or ti
   const childStillExcluded = runCli(["get", "--db", dbFile, "--workspace", workspace, "--include-parent-workspaces", "--session-id", "child"]);
   assertSuccess(childStillExcluded);
   assert.equal(childStillExcluded.json.data.visible, false);
+});
+
+test("query commands consume workspace_dirs and malformed workspace data fails closed with warnings", () => {
+  const root = tmpdir();
+  const workspace = path.join(root, "workspace");
+  const sibling = path.join(root, "sibling");
+  fs.mkdirSync(workspace, { recursive: true });
+  fs.mkdirSync(sibling, { recursive: true });
+  const dbFile = path.join(root, "sessions.db");
+  const db = createQueryFixtureDatabase(dbFile);
+  const now = nowSeconds();
+  const rows = [
+    ["empty-array", "[]"],
+    ["exact-array", JSON.stringify([workspace])],
+    ["empty-string", ""],
+    ["invalid-json", "not json"],
+    ["mixed-outside", JSON.stringify([workspace, sibling])],
+  ] as const;
+  rows.forEach(([id, workspaceDirs], index) => {
+    addSession(db, {
+      id,
+      workingDirectory: workspace,
+      workspaceDirs,
+      createdAt: now - 100,
+      lastActivityAt: now - index,
+      title: id,
+    });
+  });
+  db.close();
+
+  const list = runCli(["list", "--db", dbFile, "--workspace", workspace, "--limit", "10"]);
+  assertSuccess(list);
+  assert.equal(list.json.complete, false);
+  assert.deepEqual(
+    list.json.data.items.map((item: any) => item.sessionId),
+    ["empty-array", "exact-array"],
+  );
+  assert.ok(warningWith(list.json, "ambiguous-workspace"));
+
+  for (const id of ["empty-string", "invalid-json"]) {
+    const res = runCli(["get", "--db", dbFile, "--workspace", workspace, "--session-id", id]);
+    assertSuccess(res);
+    assert.equal(res.json.data.visible, false);
+    assert.equal(res.json.complete, false);
+    assert.ok(warningWith(res.json, "ambiguous-workspace"));
+  }
+
+  const mixed = runCli(["get", "--db", dbFile, "--workspace", workspace, "--session-id", "mixed-outside"]);
+  assertSuccess(mixed);
+  assert.equal(mixed.json.data.visible, false);
+  assert.equal(mixed.json.complete, true);
 });
 
 test("get reports missing heads, cross-session node references, null heads, and cycles without inventing a transcript", () => {
@@ -535,6 +621,32 @@ test("missing optional tables produce empty unknown evidence rather than a datab
   }
 });
 
+test("events treats a tool_call_state schema without source evidence as unavailable instead of throwing", () => {
+  const root = tmpdir();
+  const workspace = path.join(root, "workspace");
+  fs.mkdirSync(workspace, { recursive: true });
+  const dbFile = path.join(root, "sessions.db");
+  createFixtureDatabase(dbFile, { variant: "required-only", rows: false });
+  const db = new DatabaseSync(dbFile);
+  db.exec(`CREATE TABLE tool_call_state (
+    session_id TEXT NOT NULL,
+    tool_call_id TEXT NOT NULL,
+    tool_call_json TEXT,
+    tool_call_update_json TEXT,
+    PRIMARY KEY (session_id, tool_call_id)
+  )`);
+  addVisibleSession(db, workspace, { id: "partial-tool-schema" });
+  db.close();
+
+  const res = runCli(["events", "--db", dbFile, "--workspace", workspace, "--session-id", "partial-tool-schema"]);
+  assertSuccess(res);
+  assert.equal(res.json.status, "ok");
+  assert.equal(res.json.capabilities.toolCallState, "unavailable");
+  assert.equal(res.json.complete, false);
+  assert.equal(res.json.data.evidence, "unsupported");
+  assert.deepEqual(res.json.data.items, []);
+});
+
 test("message queries fail closed when EXPLAIN QUERY PLAN cannot use an index for the session constraint", () => {
   const root = tmpdir();
   const workspace = path.join(root, "workspace");
@@ -622,6 +734,7 @@ test("redaction covers credential key-values, known tokens, environment assignme
     `password=${SECRET}`,
     `aws=${AWS_KEY}`,
     `MIXED_ENV=abcdef`,
+    `{"token":"${JSON_TOKEN}","password":"${JSON_PASSWORD}"}`,
     `open ${inside} then ${outside}`,
   ].join("\n");
   addVisibleSession(db, workspace, { id: "redact", title: secretText, mainChainId: 1 });
@@ -635,7 +748,7 @@ test("redaction covers credential key-values, known tokens, environment assignme
   ]) {
     const res = runCli(args);
     assertSuccess(res);
-    for (const secret of [SECRET, GITHUB_TOKEN, OPENAI_TOKEN, AWS_KEY, "abcdef"]) {
+    for (const secret of [SECRET, GITHUB_TOKEN, OPENAI_TOKEN, AWS_KEY, JSON_TOKEN, JSON_PASSWORD, "abcdef"]) {
       assert.ok(!res.stdout.includes(secret), `${args[0]} leaked ${secret}`);
       assert.ok(!res.stderr.includes(secret), `${args[0]} stderr leaked ${secret}`);
     }
@@ -733,6 +846,7 @@ test("invalid query command arguments return exit 2 and never echo the query tex
     ["list", "--days", "1.5"],
     ["list", "--limit", "0"],
     ["list", "--limit", "101"],
+    ["list", "--workspace", ""],
     ["search", "--query"],
     ["search", "--query", ""],
     ["get", "--session-id"],
