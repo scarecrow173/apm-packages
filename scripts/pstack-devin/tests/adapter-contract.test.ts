@@ -18,6 +18,7 @@ test("devin.md exists in overlay with required contract rows", () => {
     ".devin-plugin/plugin.json", "pstack-models.md", "/pstack:", "pstack-inherit",
     "local-sessions.mjs", "node:sqlite", "read-only",
     "--include-parent-workspaces", "no all-workspace search",
+    "write_to_process", "get_output", "docs/harness/devin/control-cli.md",
   ]) assert.ok(doc.includes(row), `missing row: ${row}`);
   assert.match(doc, /this file is the adapter of record/i);
   assert.match(doc, /Devin never reads \.claude paths or CLAUDE\.md/i);
@@ -70,6 +71,48 @@ test("compat vocabulary classifies the local subagent collection contract", () =
     byLabel.get("field:agent_id")?.pattern.test("agent_id"),
     "agent_id pattern must match the live identity field",
   );
+});
+
+test("control-cli adapter contract records the verified Devin tool surface", () => {
+  const doc = readFileSync(
+    join(OVERLAY, "docs/harness/devin/control-cli.md"),
+    "utf8",
+  );
+  for (const row of [
+    "not a new control-cli skill",
+    "repo-native harness",
+    "Devin Plugin alone",
+    "exec",
+    "tty: true",
+    "shell_id",
+    "write_to_process",
+    "text_input",
+    "bytes_input",
+    "<UP>",
+    "<CR>",
+    "<C-c>",
+    "get_output",
+    "incremental",
+    "timeout",
+    "280000",
+    "stdout",
+    "stderr",
+    "exit code",
+    "same shell_id",
+    "Do not build a custom PTY",
+    "headless Devin",
+  ]) assert.ok(doc.includes(row), `missing control-cli contract row: ${row}`);
+  assert.match(doc, /No `wait_for` parameter is exposed/i);
+  assert.match(doc, /skill is absent.*not.*unverifiable|absence.*not.*unverifiable/i);
+  assert.match(doc, /clean up only.*fixture|only.*fixture.*clean up/i);
+});
+
+test("control-cli vocabulary distinguishes the external skill from the Devin fallback", () => {
+  const entry = VOCABULARY.find((v) => v.label === "extskill:control-cli");
+  assert.ok(entry, "missing extskill:control-cli vocabulary row");
+  assert.equal(entry.cls, "unavailable-external");
+  assert.match(entry.note, /invoke it when visible/i);
+  assert.match(entry.note, /exec\/write_to_process\/get_output/i);
 });
 
 test("poteto-agent overwrite is Devin-native and preserves the read contract", () => {

@@ -36,7 +36,7 @@ export const VOCABULARY: VocabEntry[] = [
   { pattern: /cloud (agent|VM|dashboard|machine)|environment:\s*"cloud"/i, label: "feature:cloud-agent", cls: "error", note: "no equivalent; error when mandatory, skip when optional" },
   // --- External skills (cursor-team-kit — not Devin-installable) ---
   { pattern: /\bdeslop\b/i, label: "extskill:deslop", cls: "unavailable-external", note: "cursor-team-kit; fallback = plain-words pass" },
-  { pattern: /control-cli/i, label: "extskill:control-cli", cls: "unavailable-external", note: "cursor-team-kit; fallback = user-driven or exec verification" },
+  { pattern: /control-cli/i, label: "extskill:control-cli", cls: "unavailable-external", note: "cursor-team-kit; invoke it when visible, otherwise use the Devin exec/write_to_process/get_output contract" },
   { pattern: /control-ui/i, label: "extskill:control-ui", cls: "unavailable-external", note: "cursor-team-kit; fallback = user-driven verification" },
   // --- Paths/settings ---
   { pattern: /~?\.?\/\.cursor\/|~\/\.cursor/i, label: "path:.cursor", cls: "alternative", note: "map to Devin equivalents per paths table" },
