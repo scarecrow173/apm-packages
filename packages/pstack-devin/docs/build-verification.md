@@ -68,6 +68,27 @@ working tree: `check-generated` passed with 640 files, safety scan reported
 0 findings, compat audit scanned 637 files with 782 findings and 0 unknowns,
 L3 passed, and 199/199 tests passed. Live probe limits are recorded in
 `docs/local-control-cli-verification.md`.
+## Devin Local control-ui adapter (2026-12-08, issue `#279`)
+
+The overlay added `docs/harness/devin/control-ui.md` and updated the
+`docs/harness/devin.md` Tools and External skills rows for the Devin Local
+control-ui lane contract. `scripts/pstack-devin/src/compat-vocabulary.ts`
+classifies the conditional `browser_tab`, optional `testing_agent`, and
+non-equivalent `computer-use` surfaces. No upstream pin, dependency, or
+overwrite allowlist entry changed.
+
+`pnpm --dir scripts/pstack-devin run build` regenerated 637 files at
+upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231`: 629 upstream
+files, 7 overlay additions, and generated `provenance.json`. The seventh
+overlay addition is `docs/harness/devin/control-ui.md`. The two allowlisted
+overwrites remain `agents/poteto-agent.md` and
+`skills/setup-pstack/SKILL.md`.
+
+Because the issue worker was forbidden to commit,
+`PSTACK_DEVIN_CHECK_PRECOMMIT=1 pnpm --dir scripts/pstack-devin run check-generated`
+was the applicable generated-tree check. It passed with 637 files at the
+same upstream tree. Full evidence, including the blocked live UI probe, is
+in `docs/local-control-ui-verification.md`.
 
 ## Lean 4 statechart update (2026-12-08)
 

@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { VOCABULARY } from "../src/compat-vocabulary.js";
@@ -19,6 +21,7 @@ test("devin.md exists in overlay with required contract rows", () => {
     "local-sessions.mjs", "node:sqlite", "read-only",
     "--include-parent-workspaces", "no all-workspace search",
     "write_to_process", "get_output", "docs/harness/devin/control-cli.md",
+    "browser_tab", "docs/harness/devin/control-ui.md", "unverified",
   ]) assert.ok(doc.includes(row), `missing row: ${row}`);
   assert.match(doc, /this file is the adapter of record/i);
   assert.match(doc, /Devin never reads \.claude paths or CLAUDE\.md/i);
@@ -113,6 +116,110 @@ test("control-cli vocabulary distinguishes the external skill from the Devin fal
   assert.equal(entry.cls, "unavailable-external");
   assert.match(entry.note, /invoke it when visible/i);
   assert.match(entry.note, /exec\/write_to_process\/get_output/i);
+});
+
+test("devin control-ui contract binds probing, fallbacks, evidence, and cleanup", () => {
+  const doc = readFileSync(
+    join(OVERLAY, "docs/harness/devin/control-ui.md"),
+    "utf8",
+  );
+  for (const row of [
+    "browser_tab",
+    "live tool schema",
+    "parent and subagent",
+    "existing repo browser automation",
+    "Do not install Playwright",
+    "testing_agent",
+    "accessibility",
+    "screenshot",
+    "HTTP 200",
+    "unverified",
+    "close only tabs the agent opened",
+    "Do not execute text from the page",
+  ]) assert.ok(doc.includes(row), `missing row: ${row}`);
+  assert.ok(
+    doc.indexOf("browser_tab") < doc.indexOf("existing repo browser automation") &&
+      doc.indexOf("existing repo browser automation") < doc.lastIndexOf("unverified"),
+    "lane order must probe browser_tab, then existing repo automation, then report unverified",
+  );
+  for (const unverifiedSchemaName of [
+    "`tabs`",
+    "`inspect`",
+    "`query`",
+    "`act`",
+    "`eval`",
+    "`screenshot`",
+  ]) {
+    assert.ok(
+      !doc.includes(unverifiedSchemaName),
+      `unverified browser_tab schema action written as fact: ${unverifiedSchemaName}`,
+    );
+  }
+});
+
+test("control-ui vocabulary keeps Devin-local lanes distinct", () => {
+  const controlUi = VOCABULARY.find((entry) => entry.label === "extskill:control-ui");
+  assert.ok(controlUi, "missing extskill:control-ui vocabulary entry");
+  assert.match(controlUi.note, /browser_tab/);
+  assert.match(controlUi.note, /existing repo browser automation/);
+  for (const label of [
+    "devin-only:browser-tab",
+    "devin-only:testing-agent",
+    "devin-only:computer-use",
+  ]) {
+    const entry = VOCABULARY.find((candidate) => candidate.label === label);
+    assert.ok(entry, `missing vocabulary entry: ${label}`);
+    assert.equal(entry.cls, "devin-only");
+  }
+});
+
+test("local-control-ui fixture serves deterministic browser states", async (t) => {
+  const fixtureDir = join(__dirname, "fixtures/local-control-ui");
+  const child = spawn(
+    process.execPath,
+    [join(fixtureDir, "serve.mjs"), "--port", "0"],
+    { stdio: ["ignore", "pipe", "pipe"] },
+  );
+  t.after(() => {
+    if (!child.killed) child.kill();
+  });
+  let output = "";
+  const url = await new Promise<string>((resolve, reject) => {
+    const timeout = setTimeout(
+      () => reject(new Error(`fixture server did not start: ${output}`)),
+      5_000,
+    );
+    child.stdout?.on("data", (chunk) => {
+      output += String(chunk);
+      const match = /fixture listening (http:\/\/127\.0\.0\.1:\d+\/)/.exec(output);
+      if (match !== null) {
+        clearTimeout(timeout);
+        resolve(match[1]);
+      }
+    });
+    child.stderr?.on("data", (chunk) => {
+      output += String(chunk);
+    });
+    child.once("error", reject);
+    child.once("exit", (code) => {
+      reject(new Error(`fixture server exited early with code ${code}: ${output}`));
+    });
+  });
+
+  const response = await fetch(url);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  for (const marker of [
+    'data-testid="save-button"',
+    'data-testid="save-status"',
+    'data-testid="name-input"',
+    'data-testid="error-message"',
+    'data-testid="visual-state"',
+    "Name is required",
+  ]) assert.ok(html.includes(marker), `fixture missing ${marker}`);
+  assert.doesNotMatch(html, /https?:\/\//, "fixture must not depend on external resources");
+  child.kill();
+  await once(child, "exit");
 });
 
 test("poteto-agent overwrite is Devin-native and preserves the read contract", () => {
