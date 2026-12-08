@@ -668,13 +668,13 @@ test("subagents correlates object and JSON-string function arguments", () => {
   assertSuccess(res);
   const byId = new Map(res.json.data.items.map((item: any) => [item.agentId, item]));
   assert.equal(byId.get("agent-object").profile, "pstack:poteto-agent");
-  assert.equal(byId.get("agent-object").model, "model-a");
+  assert.equal(byId.get("agent-object").model, "unknown");
   assert.equal(byId.get("agent-fn-object").profile, "pstack-inherit");
-  assert.equal(byId.get("agent-fn-object").model, "model-b");
+  assert.equal(byId.get("agent-fn-object").model, "unknown");
   assert.equal(byId.get("agent-fn-string").profile, "pstack-inherit-ro");
-  assert.equal(byId.get("agent-fn-string").model, "model-c");
+  assert.equal(byId.get("agent-fn-string").model, "unknown");
   assert.equal(byId.get("agent-string").profile, "subagent_explore");
-  assert.equal(byId.get("agent-string").model, "model-d");
+  assert.equal(byId.get("agent-string").model, "unknown");
 });
 
 test("events reports row-input-cap when an oversized payload is suppressed", () => {
@@ -736,7 +736,26 @@ test("subagents correlates spawns older than the output time window when head ac
   assertSuccess(res);
   assert.equal(res.json.data.items.length, 1);
   assert.equal(res.json.data.items[0].profile, "pstack:poteto-agent");
-  assert.equal(res.json.data.items[0].model, "model-old");
+  assert.equal(res.json.data.items[0].model, "unknown");
+});
+
+test("get marks chains truncated by the time window as partial", () => {
+  const root = tmpdir();
+  const workspace = path.join(root, "workspace");
+  fs.mkdirSync(workspace, { recursive: true });
+  const dbFile = path.join(root, "sessions.db");
+  const db = createQueryFixtureDatabase(dbFile);
+  const now = nowSeconds();
+  addVisibleSession(db, workspace, { id: "windowed-chain", mainChainId: 2, lastActivityAt: now - 10 });
+  addMessage(db, { sessionId: "windowed-chain", nodeId: 1, createdAt: now - 2 * 86400, role: "user", content: "old decision" });
+  addMessage(db, { sessionId: "windowed-chain", nodeId: 2, parentNodeId: 1, createdAt: now - 20, role: "assistant", content: "recent reply" });
+  db.close();
+
+  const res = runCli(["get", "--db", dbFile, "--workspace", workspace, "--session-id", "windowed-chain", "--days", "1"]);
+  assertSuccess(res);
+  assert.equal(res.json.complete, false);
+  assert.deepEqual(res.json.data.items.map((item: any) => item.id), [2]);
+  assert.ok(warningWith(res.json, "chain-window-truncated"));
 });
 
 test("missing optional tables produce empty unknown evidence rather than a database error", () => {

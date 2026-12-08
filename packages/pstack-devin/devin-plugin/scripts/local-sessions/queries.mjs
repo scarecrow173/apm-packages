@@ -528,7 +528,10 @@ function getCommand(ctx, sessionId) {
     const items = [];
     if (!broken || chain.length > 0) {
       for (const row of [...chain].reverse()) {
-        if (row.created_at < ctx.cutoffSeconds) continue;
+        if (row.created_at < ctx.cutoffSeconds) {
+          skipped(ctx, "chain-window-truncated");
+          continue;
+        }
         const message = decodeMessageRow(ctx, row);
         if (message === null) continue;
         if (items.length >= ctx.limit) {
@@ -806,7 +809,6 @@ function subagentCorrelations(ctx, sessionId) {
       const args = toolCallArguments(call);
       spawnCalls.set(callId, {
         profile: nestedString(args, ["profile"]),
-        model: nestedString(args, ["model"]),
       });
     }
   }
