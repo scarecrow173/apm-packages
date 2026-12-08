@@ -56,6 +56,19 @@ registry reported 0 unknown and 0 dead, L3 passed, and 197/197 tests
 passed. Live local probes are recorded in
 `docs/local-subagent-verification.md`.
 
+## Devin Local control-cli adapter (2026-12-08, issue `#278`)
+
+The overlay added `docs/harness/devin/control-cli.md` and updated the
+harness adapter index. After rebasing onto the merged `#280`/`#277` base,
+the build regenerated 640 files at upstream tree
+`345e9e6a7408d5ef3c5467b141ca678be1854231`: 629 upstream files, 10 overlay
+additions, and generated `provenance.json`. The two allowlisted overwrite
+payloads remain unchanged. Pre-commit-mode `verify` passed on the integrated
+working tree: `check-generated` passed with 640 files, safety scan reported
+0 findings, compat audit scanned 637 files with 782 findings and 0 unknowns,
+L3 passed, and 199/199 tests passed. Live probe limits are recorded in
+`docs/local-control-cli-verification.md`.
+
 ## Lean 4 statechart update (2026-12-08)
 
 `apply:update ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8` updated upstream
