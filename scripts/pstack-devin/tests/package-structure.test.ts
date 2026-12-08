@@ -77,7 +77,7 @@ test("manifest carries the upstream pin only as a copilot-scoped devDependency",
   );
 });
 
-test("migration docs use the pinned upstream plugin version", () => {
+test("migration and distribution docs use the pinned upstream plugin version", () => {
   const upstreamPlugin = JSON.parse(
     fs.readFileSync(path.join(pkgRoot, "devin-plugin", "plugin.json"), "utf8"),
   ) as { version: string };
@@ -89,7 +89,11 @@ test("migration docs use the pinned upstream plugin version", () => {
   ) as { version: string };
   const upstreamVersion = `\`${upstreamPlugin.version}\``;
   const distributionVersion = `\`${distributionPlugin.version}\``;
-  for (const rel of ["docs/migration.md", "docs/migration.ja.md"]) {
+  for (const rel of [
+    "docs/migration.md",
+    "docs/migration.ja.md",
+    "docs/distribution-verification.md",
+  ]) {
     const doc = fs.readFileSync(path.join(pkgRoot, rel), "utf8");
     const versions = new Set(
       [...doc.matchAll(/`\d+\.\d+\.\d+`/g)].map((match) => match[0]),

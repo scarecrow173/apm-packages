@@ -59,10 +59,10 @@ pstack 自体は opt-in — ユーザーが pstack スキルまたは
 - 外部スキル依存の `deslop`、`control-cli`、`control-ui` は
   `.cursor-plugin/` マニフェストのみを持つ `cursor-team-kit` に
   同梱されており、Devin プラグインとしてはインストールできない。
-  APM consumer には実スキルが推移的に届く — `apm.yml` が上流と
-  同一コミットにピンした仮想 `claude_skill` 依存として宣言し、
-  ターゲットのスキルディレクトリ(Devin も読む `.agents/skills/`
-  を含む)に展開される。`devin plugins install` 経路は依存を表現
+  APM パッケージはこれらを上流と同一コミットにピンした仮想
+  `claude_skill` 依存として宣言する。package-local での展開は確認
+  済みだが、現行の Windows scratch-consumer probe は `MAX_PATH`
+  で阻害されている。`devin plugins install` 経路は依存を表現
   できないため、プラグイン consumer には引き続きアダプターの平文
   フォールバックが適用される。`docs/devin-adapter-decisions.md` を参照。
 
@@ -110,11 +110,13 @@ workspace の包含は明示的な opt-in が必要です。秘密情報とパ�
 
 APM パッケージ経路と Devin Plugin 経路は別物です。APM は
 `setup-pstack-devin` スキルと `deslop`、`control-cli`、`control-ui` などの
-推移的な外部スキルを展開します。Devin Plugin 経路はバイト固定した pstack
-ツリーとオーバーレイを配布し、同名の control スキルを追加しません。
-`devin-plugin/` を手編集せず、既存の上流更新・再生成手順に従ってください。
-Cursor cloud agents、`/loop`、Cursor Automations、無人クラウド実行は、
-Devin では未対応か明示的にスキップされます。
+推移的な外部スキルを宣言し、package-local では展開を確認済みです。ただし
+現行の Windows scratch-consumer probe は `MAX_PATH` で阻害されており、
+成功した consumer install の証拠ではありません。Devin Plugin 経路は
+バイト固定した pstack ツリーとオーバーレイを配布し、同名の control
+スキルを追加しません。`devin-plugin/` を手編集せず、既存の上流更新・
+再生成手順に従ってください。Cursor cloud agents、`/loop`、Cursor
+Automations、無人クラウド実行は、Devin では未対応か明示的にスキップされます。
 
 ## モデル設定: `/pstack:setup-pstack`
 

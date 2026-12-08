@@ -388,6 +388,15 @@ The repo root consumer shows the same shape in `apm.lock.yaml`
 (`local_path` entry `pstack-devin` → `deployed_files` =
 `.agents/skills/setup-pstack-devin{,/SKILL.md,/scripts/roles.json,/scripts/setup.mjs}`).
 
+Current-pin boundary: that scratch-consumer evidence predates the external
+`deslop`, `control-cli`, and `control-ui` dependency declarations and the
+current tree size. A 2026-12-09 path-source probe on Windows failed before
+install with WinError 206 because the vendored path exceeded `MAX_PATH`; it
+deployed no files (`l3-verification.md`). Package-local `apm install --frozen`
+did deploy the declared external skills in the package development context,
+but that is not consumer-install evidence. Treat consumer install on this
+Windows environment as blocked until a fresh probe succeeds.
+
 > **`apm install` ≠ `devin plugins install`.** `apm install` deploys
 > only this package's `.apm/` primitives — today that is the single
 > `setup-pstack-devin` skill. It cannot install or activate the Devin
@@ -403,7 +412,7 @@ The repo root consumer shows the same shape in `apm.lock.yaml`
 ## 6. Name collision — upstream also ships `pstack`
 
 Upstream `cursor/plugins` ships a plugin that is also named `pstack`
-(upstream manifest `version: 0.15.42`, preserved verbatim at
+(upstream manifest `version: 0.15.51` at the current pin, preserved verbatim at
 `devin-plugin/plugin.json`; ours is `.devin-plugin/plugin.json`,
 `version: 0.1.0`). Only one `pstack` can be installed at a time —
 installing the second collides on name.
@@ -413,7 +422,7 @@ installed:
 
 | Field | This package | Upstream `cursor/plugins` |
 | --- | --- | --- |
-| `version:` | `0.1.0` | `0.15.42` |
+| `version:` | `0.1.0` | upstream plugin version at the installed upstream ref (`0.15.51` at this package's current pin) |
 | `source:` | `https://github.com/scarecrow173/apm-packages#packages/pstack-devin/devin-plugin` (or the local path used) | `https://github.com/cursor/plugins#…` |
 | skills marker | `/pstack:setup-pstack-devin` present | no `setup-pstack-devin` skill |
 
@@ -431,7 +440,7 @@ Plugin release (version bump and publish):
    `"version"` in `packages/pstack-devin/overlay/.devin-plugin/plugin.json`
    together — `build` hard-fails on drift between them
    (`scripts/pstack-devin/src/build.ts`: `.devin-plugin/plugin.json
-   version drift`). The upstream `plugin.json` `version` (`0.15.42`) is
+   version drift`). The upstream `plugin.json` `version` (`0.15.51` at the current pin) is
    upstream's own and is **not** the release version.
 2. `mise exec -- pnpm --dir scripts/pstack-devin run build`
 3. `mise exec -- pnpm --dir scripts/pstack-devin run check-generated`
@@ -481,9 +490,11 @@ Current-pin distribution checks use upstream commit
 `ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8`. The generated Devin plugin still
 contains the byte-pinned upstream tree plus overlay additions recorded in
 `provenance.json`; no same-name `control-cli` or `control-ui` skill is added
-to the plugin. APM remains the only route that deploys the external
-`deslop`, `control-cli`, and `control-ui` skills as transitive `claude_skill`
-dependencies.
+to the plugin. APM is the only route that declares the external `deslop`,
+`control-cli`, and `control-ui` skills as transitive `claude_skill`
+dependencies. Package-local deployment was observed, but the current Windows
+scratch-consumer probe is blocked by `MAX_PATH` and must not be cited as a
+successful consumer install.
 
 The install/remove procedure in §§3–4 remains the supported procedure, but
 its verbatim output is historical evidence for the recorded environment. It
