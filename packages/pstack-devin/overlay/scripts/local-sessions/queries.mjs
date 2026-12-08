@@ -558,11 +558,11 @@ function getCommand(ctx, sessionId) {
 }
 
 function parsePayload(ctx, text, inputBytes) {
-  if (text === null || text === undefined) return null;
   if (inputBytes > ROW_INPUT_CAP_BYTES) {
     skipped(ctx, "row-input-cap");
     return null;
   }
+  if (text === null || text === undefined) return null;
   const value = parseJsonObject(text);
   if (value === null) {
     skipped(ctx, "invalid-json");
@@ -625,11 +625,11 @@ function toolPlan(ctx) {
 }
 
 function sourceNodeIds(ctx, row) {
-  if (row.source_node_ids === null || row.source_node_ids === undefined) return [];
   if (row.source_bytes > ROW_INPUT_CAP_BYTES) {
     skipped(ctx, "row-input-cap");
     return [];
   }
+  if (row.source_node_ids === null || row.source_node_ids === undefined) return [];
   try {
     const value = JSON.parse(row.source_node_ids);
     if (!Array.isArray(value)) {
@@ -778,7 +778,7 @@ function toolCallArguments(call) {
 function subagentCorrelations(ctx, sessionId) {
   const correlations = new Map();
   if (ctx.schema.capabilities.messageNodes !== "available") return correlations;
-  const rows = readMessageWindow(ctx, sessionId);
+  const rows = readCorrelationWindow(ctx, sessionId);
   if (rows === null) return correlations;
   const messages = [];
   for (const row of rows) {

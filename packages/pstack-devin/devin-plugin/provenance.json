@@ -48,7 +48,7 @@
       },
       {
         "path": "scripts/local-sessions/queries.mjs",
-        "sha256": "9d500216930e9dadfbba3cefbad25000e780874edf9b3c2f1bea66422c5d4ded"
+        "sha256": "13495d277fbba4e1d44269e1d2a487f3c4b9867d7d395f4a3165d54999c14dc2"
       },
       {
         "path": "scripts/local-sessions/redact.mjs",

@@ -677,6 +677,68 @@ test("subagents correlates object and JSON-string function arguments", () => {
   assert.equal(byId.get("agent-string").model, "model-d");
 });
 
+test("events reports row-input-cap when an oversized payload is suppressed", () => {
+  const root = tmpdir();
+  const workspace = path.join(root, "workspace");
+  fs.mkdirSync(workspace, { recursive: true });
+  const dbFile = path.join(root, "sessions.db");
+  const db = createQueryFixtureDatabase(dbFile);
+  const now = nowSeconds();
+  addVisibleSession(db, workspace, { id: "events-large", mainChainId: 10 });
+  addMessage(db, { sessionId: "events-large", nodeId: 10, createdAt: now - 20, role: "assistant", content: "tool use" });
+  addToolCall(db, {
+    sessionId: "events-large",
+    toolCallId: "call-large",
+    toolCallJson: JSON.stringify({ toolCallId: "call-large" }),
+    toolCallUpdateJson: JSON.stringify({ toolCallId: "call-large", status: "completed", content: `x${"y".repeat(270 * 1024)}` }),
+    sourceNodeIds: "[10]",
+  });
+  db.close();
+
+  const res = runCli(["events", "--db", dbFile, "--workspace", workspace, "--session-id", "events-large"]);
+  assertSuccess(res);
+  assert.equal(res.json.complete, false);
+  assert.equal(res.json.data.items.length, 1);
+  assert.equal(res.json.data.items[0].state, "unknown");
+  assert.ok(warningWith(res.json, "row-input-cap"));
+});
+
+test("subagents correlates spawns older than the output time window when head activity is current", () => {
+  const root = tmpdir();
+  const workspace = path.join(root, "workspace");
+  fs.mkdirSync(workspace, { recursive: true });
+  const dbFile = path.join(root, "sessions.db");
+  const db = createQueryFixtureDatabase(dbFile);
+  const now = nowSeconds();
+  addVisibleSession(db, workspace, { id: "subs-old-spawn", mainChainId: 3 });
+  addMessage(db, {
+    sessionId: "subs-old-spawn",
+    nodeId: 1,
+    createdAt: now - 2 * 86400,
+    role: "assistant",
+    content: "spawning",
+    toolCalls: [{ id: "old-run", name: "run_subagent", arguments: { profile: "pstack:poteto-agent", model: "model-old" } }],
+  });
+  addMessage(db, {
+    sessionId: "subs-old-spawn",
+    nodeId: 2,
+    parentNodeId: 1,
+    createdAt: now - 2 * 86400 + 1,
+    role: "tool",
+    content: "accepted",
+    toolCallId: "old-run",
+    extensions: { "subagent/agent_id": "agent-old-spawn" },
+  });
+  addSubagentHead(db, { sessionId: "subs-old-spawn", agentId: "agent-old-spawn", chainNodeId: 2, updatedAt: now - 60 });
+  db.close();
+
+  const res = runCli(["subagents", "--db", dbFile, "--workspace", workspace, "--session-id", "subs-old-spawn", "--days", "1"]);
+  assertSuccess(res);
+  assert.equal(res.json.data.items.length, 1);
+  assert.equal(res.json.data.items[0].profile, "pstack:poteto-agent");
+  assert.equal(res.json.data.items[0].model, "model-old");
+});
+
 test("missing optional tables produce empty unknown evidence rather than a database error", () => {
   const root = tmpdir();
   const workspace = path.join(root, "workspace");
