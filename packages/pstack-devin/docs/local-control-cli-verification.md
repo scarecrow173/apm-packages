@@ -126,7 +126,7 @@ probe-end
 Exit code: 0
 ```
 
-These probes verify background shell IDs, incremental reads, full-buffer reads, bounded waits, and exit reporting for non-TTY processes. They do not verify terminal key input.
+These probes exercise background shell IDs, incremental reads, full-buffer reads, bounded read calls, and exit reporting for non-TTY processes. They do not measure timeout expiry boundaries or verify terminal key input.
 
 ### Windows TTY — NOT SUPPORTED in this session
 
