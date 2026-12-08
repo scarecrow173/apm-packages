@@ -40,11 +40,19 @@
       },
       {
         "path": "scripts/local-sessions.mjs",
-        "sha256": "9f9d78e6162e0a32cab6f2985d5534fb9baa55d475582f21e5cf9553e86b1f65"
+        "sha256": "e9070d883a4fc7d0f14b3e1798c716210b324229cf611c429291f2dcd3005bfc"
       },
       {
         "path": "scripts/local-sessions/db.mjs",
-        "sha256": "a6901bf88d119409e1d88eb85127f5c50be1958aeb5f7f009834a5e8f5780999"
+        "sha256": "5208850506637813ec43a4ea88f2c4b6ebb3230419e8c06aa87c26398bdbc593"
+      },
+      {
+        "path": "scripts/local-sessions/queries.mjs",
+        "sha256": "17b66a7499afe2cb2ede1278b8098d4912198987b390476f598c04e2f140ea13"
+      },
+      {
+        "path": "scripts/local-sessions/redact.mjs",
+        "sha256": "60ad5095977ddce29d30e857cf9cf05aa6fc16b9780f6638541387f7ec265f14"
       },
       {
         "path": "skills/setup-pstack-devin/SKILL.md",

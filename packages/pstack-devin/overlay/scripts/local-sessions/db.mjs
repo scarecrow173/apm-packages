@@ -254,7 +254,36 @@ function quoteIdentifier(name) {
   return `"${name.replaceAll('"', '""')}"`;
 }
 
-function checkDatabaseFile(dbPath) {
+export function tableColumnNames(db, table) {
+  if (!/^[a-z_][a-z0-9_]*$/.test(table)) {
+    throw new Error("unsupported fixed table name");
+  }
+  return new Set(
+    db.prepare(`PRAGMA table_info(${quoteIdentifier(table)})`)
+      .all()
+      .map((row) => row.name),
+  );
+}
+
+export function explainQueryPlan(db, sql, params = []) {
+  return db.prepare(`EXPLAIN QUERY PLAN ${sql}`)
+    .all(...params)
+    .map((row) => String(row.detail ?? ""));
+}
+
+export function planUsesIndexedSearch(planDetails, table) {
+  const scanPrefix = `SCAN ${table}`.toUpperCase();
+  const searchPrefix = `SEARCH ${table}`.toUpperCase();
+  let hasSearch = false;
+  for (const detail of planDetails) {
+    const normalized = detail.toUpperCase();
+    if (normalized.startsWith(scanPrefix)) return false;
+    if (normalized.startsWith(searchPrefix)) hasSearch = true;
+  }
+  return hasSearch;
+}
+
+export function checkDatabaseFile(dbPath) {
   try {
     const stat = fs.statSync(dbPath);
     if (!stat.isFile()) {
@@ -392,7 +421,7 @@ function failureResult(status, reason) {
   };
 }
 
-function reasonForDatabaseStatus(status) {
+export function reasonForDatabaseStatus(status) {
   switch (status) {
     case "missing": return "database-not-found";
     case "denied": return "database-access-denied";

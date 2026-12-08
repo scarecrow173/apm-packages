@@ -137,6 +137,131 @@ The scope helper uses this conservative policy:
 
 This is deliberately stricter than path containment. A later issue can relax descendant handling only after aggregate evidence shows what `working_directory` and `workspace_dirs` mean.
 
+## Query command contract
+
+Issue `#281` adds five read-only commands to the same envelope and exit-code contract as `probe`: `list`, `search`, `get`, `events`, and `subagents`. Every command requires workspace scoping. The workspace defaults to the current directory, `--workspace DIR` selects another existing directory, and `--include-parent-workspaces` admits only the ancestor relationship described above. There is still no all-workspace mode.
+
+Common query parameters:
+
+| Parameter | Default | Accepted range or form |
+| --- | --- | --- |
+| `--days` | 7 | Integer 1 through 30 |
+| `--limit` | 20 | Integer 1 through 100 |
+| `--db` | Platform default | Existing SQLite file |
+| `--query` | None | Required nonempty literal for `search` |
+| `--session-id` | None | Required nonempty ID for `get`, `events`, and `subagents` |
+
+The time window uses Unix seconds and `last_activity_at` for session visibility. Message rows also honor the window for `search` and `get` output. `events` has no timestamp column in `tool_call_state`; it derives timestamps only from demonstrated `source_node_ids` references and omits the field when no in-session evidence exists. `subagents` filters `subagent_heads.updated_at` by the window.
+
+Shared limits:
+
+| Limit | Value | Partial-result signal |
+| --- | ---: | --- |
+| Candidate sessions inspected | 100 | `candidate-session-cap` |
+| Returned items | `--limit` | `result-limit` |
+| Message-like rows inspected per session | 2000 | `node-inspection-cap` |
+| Input bytes per JSON or title field | 256 KiB | `row-input-cap:<count>` |
+| Output characters per string | 512 | Unicode-safe clipping |
+| Serialized stdout envelope | 64 KiB | `output-json-cap` |
+
+A command that reaches a cap returns stable truncated output with `complete: false` and a warning. An empty `items` array means only that no visible evidence was returned. It does not prove that a session, message, event, or subagent does not exist. For an explicit session ID, `data.visible: false` means the row is missing, hidden, outside the workspace scope, or outside the time window. The command intentionally does not distinguish those cases.
+
+### `list`
+
+`list` returns `data.items` in `last_activity_at DESC, id ASC` order. Each item has `sessionId`, `title`, `createdAt`, `lastActivityAt`, and optional `model`. Hidden rows, out-of-scope rows, descendant rows, and out-of-window rows are omitted. The candidate query is:
+
+```sql
+SELECT id, working_directory, created_at, last_activity_at,
+       title, model, main_chain_id, workspace_dirs
+FROM sessions
+WHERE last_activity_at >= ? AND hidden = 0
+ORDER BY last_activity_at DESC, id ASC
+LIMIT 101;
+```
+
+The implementation selects only the columns needed for scope, ordering, identity, title, model, and chain evidence. The title length is checked in SQL before retrieval. Workspace values remain inside the process and are never copied to stdout or stderr.
+
+### `search`
+
+`search --query TEXT` is a nonempty literal, case-insensitive search. The text is never a regular expression or SQL pattern. `%`, `_`, quotes, SQL keywords, and Unicode are data. The query is not echoed in warnings or stderr.
+
+Sessions are bounded and ordered before message inspection. A session title can produce an item with only `sessionId` and `snippet`. A user or assistant message can produce `sessionId`, `nodeId`, `role`, `timestamp`, and `snippet`. Snippets are compacted surrounding text, not raw messages. System messages, tool messages, tool arguments, tool results, thinking blocks, and raw JSON are not searched as output evidence.
+
+Message scans use this shape, constrained by session and time and bounded at 2001 rows so row 2001 proves truncation:
+
+```sql
+SELECT node_id, parent_node_id, created_at,
+       length(CAST(chat_message AS BLOB)) AS input_bytes,
+       CASE
+         WHEN length(CAST(chat_message AS BLOB)) <= ? THEN chat_message
+         ELSE NULL
+       END AS chat_message
+FROM message_nodes
+WHERE session_id = ? AND created_at >= ?
+ORDER BY node_id ASC
+LIMIT ?;
+```
+
+### `get`
+
+`get --session-id ID` first applies the same hidden, time, and workspace checks as the other commands. It then follows `sessions.main_chain_id` through `message_nodes.parent_node_id` only inside the same `session_id`. Walking starts at the recorded head and reverses the result for root-to-head output. The chain query is:
+
+```sql
+SELECT node_id, parent_node_id, created_at,
+       length(CAST(chat_message AS BLOB)) AS input_bytes,
+       CASE
+         WHEN length(CAST(chat_message AS BLOB)) <= ? THEN chat_message
+         ELSE NULL
+       END AS chat_message
+FROM message_nodes
+WHERE session_id = ? AND node_id = ?
+LIMIT 1;
+```
+
+The observed Windows rows use `main_chain_id` as a leaf-like head. A bounded structural sample found the referenced node present in the same session and found zero children for that node. Multiple root nodes can exist, so node ID order alone is not a valid transcript order. The command never treats all nodes as a canonical transcript. Sibling branches are excluded because only the parent chain is followed. A repeated node is a cycle, not a duplicate to traverse again.
+
+`get` returns `(id, role, timestamp, sanitizedSnippet)` in chain order. User and assistant text receives a bounded sanitized snippet. System and tool entries keep their chain position with an empty snippet because their content is outside the output policy. Unknown roles, invalid JSON, and rows over the input cap are omitted with counted warnings. `main-head-unknown`, `main-chain-missing`, `main-chain-cycle`, and `node-inspection-cap` all make the result partial with `complete: false`.
+
+### `events`
+
+`events --session-id ID` uses `tool_call_state` when that capability is available. It does not infer events when the table or index evidence is absent. The row query constrains the session, orders by `tool_call_id`, and stops at the smaller of `limit + 1` and 2001 rows. JSON payloads are length-checked in SQL before retrieval.
+
+Only these fields are output:
+
+| Field | Evidence rule |
+| --- | --- |
+| `callId` | The table key `tool_call_id` |
+| `toolName` | `_meta["cognition.ai/inferenceToolName"]`, a direct name field, or `unknown` |
+| `timestamp` | Earliest demonstrated in-session `source_node_ids` message timestamp, or omitted |
+| `state` | Direct `status` evidence, or `unknown` |
+
+Observed `tool_call_json` values carry `_meta.cognition.ai` metadata, `rawInput`, locations, and sometimes shell or file data. Observed `tool_call_update_json` values carry `status` and sometimes result content. Arguments, results, environment values, shell text, file content, raw JSON, and titles are not output. A mismatch between a payload `toolCallId` and the table key adds `tool-call-id-mismatch` and makes the result partial.
+
+### `subagents`
+
+`subagents --session-id ID` reads `agent_id`, `chain_node_id`, and `updated_at` from `subagent_heads`, ordered by `agent_id` and bounded at the smaller of `limit + 1` and 2001 rows. It never treats `agent_id` as a profile name. Items always report `profile` and `model`, using `unknown` when no measured correlation exists.
+
+The measured correlation key is the tool result extension `metadata.extensions["subagent/agent_id"]`. A correlation is accepted only when that result's `tool_call_id` matches a `run_subagent` tool call in the same session. Then the whitelisted `arguments.profile` and optional `arguments.model` from that call can be reported. The task, title, result body, and other call arguments remain unread by the output projection. Bounded structural probing of the live Windows database showed this extension key and matching `tool_call_id` shape. It did not copy task text or result content.
+
+### Query-plan enforcement
+
+Every read of `message_nodes`, `tool_call_state`, or `subagent_heads` is first prepared through `EXPLAIN QUERY PLAN` with bound parameters. The implementation accepts the plan only when SQLite reports a `SEARCH` line for the table and no `SCAN` line for that table. The accepted indexed shapes are represented by:
+
+```text
+SEARCH message_nodes USING INDEX ... (session_id=?)
+SEARCH message_nodes USING COVERING INDEX ... (session_id=? AND node_id=?)
+SEARCH tool_call_state USING INDEX ... (session_id=?)
+SEARCH subagent_heads USING INDEX ... (session_id=?)
+```
+
+If the index evidence is absent, the command returns empty or partial output with `query-plan-unbounded:<table>` and `complete: false`. It does not fall back to a scan. This is a fail-closed guard for the large message store, not a performance hint.
+
+### Output policy
+
+`redact.mjs` is the single output-policy authority for the serialized envelope. It recursively sanitizes output strings, clips them without splitting Unicode code points, converts workspace paths to workspace-relative form when they are needed, replaces workspace-outside absolute paths, and fits the envelope to 64 KiB by dropping items from the stable tail. It redacts authorization headers, password-like key-values, API key and token key-values, uppercase environment assignments, bearer tokens, URL userinfo credentials, private-key blocks, and common GitHub, OpenAI, and AWS credential patterns.
+
+Redaction is not a claim that every unknown secret format can be recognized. The stronger control is field selection: commands do not project system prompt content, tool arguments, tool result content, raw JSON, environment blobs, or full transcripts in the first place. Diagnostics use fixed status and reason strings. They do not include database paths, workspace paths, query text, session content, or exception messages.
+
 ## Error-contract interpretation
 
 A non-database SQLite file (`SQLITE_NOTADB`) or corrupted database (`SQLITE_CORRUPT`) returns `status: "invalid"` and exit code 2 because the supplied `--db` input is not a valid database file. Missing files, unavailable databases, unknown schemas, denial, and busy databases return exit code 3. Unexpected SQLite or internal failures return `status: "error"` and exit code 1.
