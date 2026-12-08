@@ -25,6 +25,8 @@ If `~/.devin/rules/pstack-models.md` exists, read it: its `# budget` line and `r
 
 A stored `# budget: unlimited` line comes from a schema-2 rule: it becomes `large`, because no role runs above `xhigh`. Write `large` as the budget in the choices file you build in step 3.
 
+In a panel role only, suggest `gemini-4-neon-xhigh` in place of `gemini-4-neon-high` or a `gemini-4-*` entry outside the Neon family: these were upstream defaults. Name each replacement before confirmation. Leave other Neon entries, Devin model choices and aliases alone; the detection and confirmation rules in step 3 still apply.
+
 A rule line whose role is not in the canonical schema is a retired role (for example `hardest tasks`, `architect runners`, `reflect tooling`, or `why investigators`). Keep the line in the choices file you build in step 3 — the plan reports unknown keys as `droppedRoles`. Report each dropped role to the user; never silently keep one.
 
 ### 3. Budget, map, and confirm

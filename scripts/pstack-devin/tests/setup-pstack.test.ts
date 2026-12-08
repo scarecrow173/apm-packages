@@ -215,6 +215,15 @@ test("inherit-parent and auto pass through unchanged", () => {
   assert.ok(!r.needsChoice.includes("swarm workers"));
 });
 
+test("a reordered Gemini Neon panel seat takes its own budget target", () => {
+  for (const [budget, effort] of Object.entries({ large: "xhigh", medium: "high", small: "medium" })) {
+    const neon = `gemini-4-neon-${effort}`;
+    const r = M.applyBudget(roles, { "arena runners": "gemini-4-neon-xhigh, auto" }, [neon], budget);
+    assert.equal(r.resolved["arena runners"], `${neon}, auto`);
+    assert.deepEqual(r.needsChoice, []);
+  }
+});
+
 test("resolved entries are always detected slugs or aliases", () => {
   const detected = ["swe-2-high", "swe-2-xhigh", "claude-9-high"];
   const r = M.applyBudget(

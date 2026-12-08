@@ -29,7 +29,6 @@ test("poteto-agent overwrite is Devin-native and preserves the read contract", (
   const doc = readFileSync(join(OVERLAY, "agents/poteto-agent.md"), "utf8");
   for (const row of [
     "name: poteto-agent",
-    "model: claude-opus-5-5-xhigh-fast",
     "max-nesting: 3",
     "subagent_general",
     ".devin-plugin/plugin.json",

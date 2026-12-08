@@ -143,8 +143,7 @@ function bestFallback(family, targetRank, detected, wantFast) {
  *  panel roles). `resolved` always carries the best value — a detected
  *  rewrite, the fallback, or the unchanged input — while `needsChoice`
  *  marks roles the caller must confirm (a substitution, or no fallback at
- *  all). A keep that lands on the unchanged input is clean: that is
- *  upstream's "gemini tops out at high" case. */
+ *  all). A keep that lands on the unchanged input is clean. */
 export function applyBudget(roles, choices, detected, budget) {
   const delta = BUDGET_DELTA[budget];
   if (delta === undefined) {
@@ -166,7 +165,11 @@ export function applyBudget(roles, choices, detected, budget) {
     const out = [];
     let flagged = false;
     entries.forEach((entry, i) => {
-      const defEntry = defaults[Math.min(i, defaults.length - 1)];
+      // Neon keeps its own panel budget even if the user reordered the seats.
+      const neonDefault = role.panel && entry.startsWith("gemini-4-neon-")
+        ? defaults.find((slug) => slug.startsWith("gemini-4-neon-"))
+        : undefined;
+      const defEntry = neonDefault ?? defaults[Math.min(i, defaults.length - 1)];
       const targetRank = clampRank(rank(effortOf(defEntry).effort) + delta);
       const fallbackOrKeep = (hasFast) => {
         const fb = bestFallback(familyOf(defEntry), targetRank, detected, hasFast);

@@ -1,6 +1,30 @@
 # Build verification log — generated `devin-plugin/` (issues `#213`/`#214`)
 
-Reproduction contract: every command below was run on the recorded date and
+## Windows statechart update (2026-12-01)
+
+`apply:update 0b46ec399d55f2829e88822998f53b84944837d3` updated upstream
+pstack from `0.15.43` to `0.15.46`. The build used a local Git mirror
+fetched from `cursor/plugins` at both exact commits. `check-generated`
+matched all 546 files at upstream tree `981f85d5c2c31bfdf2171b83ec518958e1584d8e`.
+All 176 package tests passed; the compatibility audit found no unknowns,
+the link check found no broken or unresolved links, and the pack check matched.
+
+The update report flagged one overwrite: `skills/setup-pstack/SKILL.md`.
+The Devin delegation entry stays in place. The adapter now uses the new
+Gemini Neon panel defaults and budget rules; no user model settings were rewritten.
+
+On native Windows, PowerShell invoked the installed plugin's `statechart.ts`
+with Node 24.22.1, Java 11 and TLC 1.7.4 (`JAVA` and `TLA2TOOLS` set).
+The `Counter` model exited 0; `FirstRule` exited 1 and named the violations.
+Both `report.md` and `chart.mmd` matched the shipped corpus, and neither
+`tlc.out` contained raw TLC message markers. Use a **new** `--out` path:
+renaming over an existing empty directory still fails with `EPERM` on Windows.
+This tests the installed CLI entry point, not a paid Devin prompt or
+first-run Java/TLC provisioning.
+
+## Historical build (0.15.43)
+
+Reproduction contract: every command in the historical log was run on the recorded date and
 platform from the repository root on branch `feat/pstack-team-kit-deps`
 (the earlier `#214` log ran against worktree `.worktrees/pstack-devin-214`
 at pin `bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`). Re-run blocks verbatim

@@ -239,6 +239,14 @@ entirely; plugin subagents load locally only, which is why
     `pstack:poteto-agent` spawn would inherit the parent model — the
     `subagent_general` behavior upstream reserves for alias roles —
     silently diverging from upstream's delegate default.
+  - Revised: the pin was dropped from the overlay — every
+    `pstack:poteto-agent` delegate ran `claude-opus-5-5-xhigh-fast`
+    (High cost tier) regardless of the user's `pstack-models.md` role
+    lines, which do not cover this profile. With no `model:` the spawn
+    resolves to `agent.subagent_model` (then the router default), so
+    delegates follow the user's configured subagent model instead of
+    upstream's Opus default. This is a deliberate divergence from
+    upstream's delegate default, made for cost control.
 - `agents/comment-sicko.md` — **stays byte-identical** (no overwrite, no
   allowlist entry). A full read shows pure persona prose: zero Cursor or
   harness references — no `~/.cursor` paths, no `Task`/`subagent_type`

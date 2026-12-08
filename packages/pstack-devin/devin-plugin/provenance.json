@@ -28,38 +28,38 @@
       },
       {
         "path": "skills/setup-pstack-devin/SKILL.md",
-        "sha256": "dc0c3ec5176241b282278f176ae551556dd376544ac2a200decc6213db802fd1"
+        "sha256": "29756783e78373c05473a9b925f63cfee440c38442f8cbb5e4934a350c88ec86"
       },
       {
         "path": "skills/setup-pstack-devin/scripts/roles.json",
-        "sha256": "b7e75310e8fd3d28a45359aa036172fcefa5f95f689b9ab5f6105a83016ea9c8"
+        "sha256": "36b114e7ae30ccf54d468ba1c34ad14563693f0bcadc83fa8ebfa9dcee66a755"
       },
       {
         "path": "skills/setup-pstack-devin/scripts/setup.mjs",
-        "sha256": "32c40b5696921985296d12d87ca0cfa391d6f5d9a9087c3d32852907e1677e4f"
+        "sha256": "e16ecb91f3b45d4cbd4dd708dff4e0de000db32035aabdb52120186442cb0bf0"
       }
     ],
     "overwrites": [
       {
         "path": "agents/poteto-agent.md",
-        "sha256": "97fd2d2d47493ab9459ada9006bba74af6d759e7055b1b17740ee8d03e5d6753",
+        "sha256": "b00b625d699a3476e57acc375d4e6681e2202c85ea05db1f656a31082b896958",
         "upstreamSha256": "369065b46c217a5898cb1a400652c3399449252f4d5dbf8937eb8d4922d3cf6b"
       },
       {
         "path": "skills/setup-pstack/SKILL.md",
         "sha256": "0cf2ae8da53bf55dffaa90546a50911980f2372b19889ea073078302a99c9758",
-        "upstreamSha256": "e34fdd6724899eeaee8d52f936235f6086cedd4f2e980691abaac9eb6c8e95fc"
+        "upstreamSha256": "a63db2974dde5232512756d4a237dc009c4759294ee419a72eb8516fcc8eb5a6"
       }
     ]
   },
   "schema": "pstack-devin/provenance@1",
   "upstream": {
-    "commit": "b4a4f6151b8e77f8d71045f09f553a733cf0ed37",
-    "file_count": 537,
+    "commit": "0b46ec399d55f2829e88822998f53b84944837d3",
+    "file_count": 539,
     "host": "github.com",
     "path": "harness/pstack/claude-code",
     "repo": "cursor/plugins",
-    "tree_sha": "9f63e68efd0e0de310d8164d7d43b00c549a839f",
-    "version": "0.15.43"
+    "tree_sha": "981f85d5c2c31bfdf2171b83ec518958e1584d8e",
+    "version": "0.15.46"
   }
 }
