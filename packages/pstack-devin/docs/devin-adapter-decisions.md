@@ -345,3 +345,29 @@ deterministic `scripts/setup.mjs` generator driven by
   byte-for-byte. `overlay/` is the edit authority; the `apm-sync` test
   enforces recursive sha256 equality and names the divergent file, so
   the copy cannot silently rot.
+
+## 9. Local session history decision — issues `#280`–`#282`
+
+Cursor transcript access is file-glob based, while Devin Local exposes a
+SQLite sessions database. The adapter does not emulate Cursor paths or glob
+the home directory. It maps only bounded history questions to
+`scripts/local-sessions.mjs` and keeps raw/full transcript audits partial or
+unverified. This is an `alternative` classification for Cursor transcript
+paths, not a claim of transcript equivalence.
+
+The reader is a Devin-only addition and therefore does not alter upstream
+bytes. It is read-only, workspace-scoped, time-windowed, count-limited, and
+redaction-aware. Schema drift, missing capability evidence, oversized rows,
+ambiguous workspaces, chain-window truncation, and unproven event times must
+surface as partial output or fixed warnings. `events` and `subagents` are
+evidence probes, not complete execution transcripts. A requested subagent
+`model` argument is input metadata, not evidence of the model that actually
+ran; output remains `unknown` without validated runtime evidence.
+
+History-dependent skills keep their upstream bytes unchanged. The adapter of
+record links `docs/harness/devin/session-history.md`, which gives the
+workflow-specific substitutions and the boundaries for recall,
+session-pickup, automate-me, reflect, eval, no-prose, show-me-your-work, and
+worktree cleanup. If a step requires raw transcript proof the bounded reader
+cannot provide, the correct result is partial/unverified plus a request for a
+user-supplied sanitized export when needed.

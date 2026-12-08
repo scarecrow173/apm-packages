@@ -9,7 +9,9 @@
 証跡: インストール/削除/来歴確認のコマンドと出力は
 `distribution-verification.md` に記録済み(§2 ソース構文、
 §3 ローカルパス、§4 GitHub パス、§5 APM パス、§6 名前衝突)。
-実行時の振る舞いは `runtime-verification.md` に記録済み。これらの
+実行時の振る舞いは `runtime-verification.md` に記録済み。
+`## 6. Current integrated runtime matrix` が現行ピンのサポート
+マトリクスで、古い節は記録された当時のピンに対する履歴証跡。これらの
 ログで実測していない事項は本文でその旨を明記する — 記録のない
 振る舞いは主張しない。
 
@@ -31,7 +33,7 @@ devin plugins info pstack
 
 | フィールド | `pstack-devin`(このパッケージ) | 上流 `cursor/plugins` |
 | --- | --- | --- |
-| `version:` | `0.1.0` | `0.15.42` |
+| `version:` | `0.1.0` | インストールした上流 ref のプラグインバージョン(このパッケージの上流ピンでは `0.15.51`。それ以降の上流インストールではより新しい場合あり) |
 | `source:` | `https://github.com/scarecrow173/apm-packages#packages/pstack-devin/devin-plugin`、または `--local` インストール時に使ったローカルパス | `https://github.com/cursor/plugins#…` |
 | スキルマーカー | `/pstack:setup-pstack-devin` が存在 | `setup-pstack-devin` スキルなし |
 
@@ -72,8 +74,8 @@ devin plugins info pstack
 3. **新しい** `devin` セッションを開始する(§5)。
 4. 確認: `devin plugins info pstack` が `version:` `0.1.0` を報告し、
    新しいセッションで `/pstack:poteto-help` が解決できる —
-   この呼び出しは `runtime-verification.md` §2 で端から端まで
-   検証済み。
+   この呼び出しは `runtime-verification.md` §6
+   (`RT283-POTETOHELP`)で端から端まで検証済み。
 
 ## 4. プラグインの外に配置される設定ファイル
 
@@ -101,9 +103,10 @@ devin plugins info pstack
 
 - プラグインスキル、`pstack:*` エージェントプロファイル、
   `~/.devin/rules/` ルールはセッション開始時にロードされる。
-  検証済みの形: `runtime-verification.md` の全プローブは
+  検証済みの形: `runtime-verification.md` に記録されたプローブは
   `--local` インストール**後に**開始したセッションで実行され、
-  `/pstack:*` とプラグインのプロファイルを解決した。
+  `/pstack:*` とプラグインのプロファイルを解決した。現行マトリクスは
+  §6、古いプローブ節は当時のピンに対する履歴。
 - 未検証: 実行中のセッションがプラグインの
   インストール/削除や書き換えられた `pstack-models.md` を
   取り込むかどうか。確実なのは新しいセッションを開始すること —
@@ -124,8 +127,10 @@ devin plugins info pstack
    上流インストールは実測していないため、この形式は検証済みでは
    なくドキュメント記載として扱う。
 3. 信頼する前に来歴を確認する: `devin plugins info pstack` が
-   `version:` `0.15.42` と `cursor/plugins` の `source:` を
-   示すこと(§1)。
+   `cursor/plugins` の `source:` と `0.1.0` ではない上流バージョンを
+   示すこと(§1)。このパッケージの上流ピンでのバージョンは
+   `0.15.51` で、それより新しい上流バージョンだけを理由にロールバック
+   失敗とはみなさない。
 4. 新しいセッションを開始する。上流のスキルが同じ `/pstack:`
    接頭辞で戻る。モデル設定はこのディストリビューションの
    `~/.devin/rules/pstack-models.md` を再利用せず、上流の

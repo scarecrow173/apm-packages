@@ -77,6 +77,25 @@ test("manifest carries the upstream pin only as a copilot-scoped devDependency",
   );
 });
 
+test("migration docs use the pinned upstream plugin version", () => {
+  const plugin = JSON.parse(
+    fs.readFileSync(path.join(pkgRoot, "devin-plugin", "plugin.json"), "utf8"),
+  ) as { version: string };
+  for (const rel of ["docs/migration.md", "docs/migration.ja.md"]) {
+    const doc = fs.readFileSync(path.join(pkgRoot, rel), "utf8");
+    const upstreamVersions = new Set(
+      [...doc.matchAll(/`\d+\.\d+\.\d+`/g)]
+        .map((match) => match[0])
+        .filter((version) => version !== "`0.1.0`"),
+    );
+    assert.deepEqual(
+      [...upstreamVersions],
+      [`\`${plugin.version}\``],
+      `${rel} must not retain a stale upstream plugin version`,
+    );
+  }
+});
+
 test("lockfile attests the same commit as upstream.yml", () => {
   const lock = load(
     fs.readFileSync(path.join(pkgRoot, "apm.lock.yaml"), "utf8"),

@@ -13,7 +13,7 @@ local unless a row says otherwise.
 | `pnpm --dir scripts/pstack-devin run build` | `devin-plugin/` regenerates from the pinned upstream commit + `overlay/` only |
 | `pnpm --dir scripts/pstack-devin run check-generated` | committed tree is byte-exact reproducible: file set + sha256 + git index exec modes + overlay policy + provenance |
 | `pnpm --dir scripts/pstack-devin run check:safety` | generated tree carries no secret-shaped tokens, no oversized files, provenance executables exist and can execute, `.devin-plugin/plugin.json` name/version/platforms contract |
-| `pnpm --dir scripts/pstack-devin test` | inventory/overlay/build contract tests + negative fixtures for every checker |
+| `pnpm --dir scripts/pstack-devin test` | inventory/overlay/build contract tests + negative fixtures for every checker + local sessions database/query/redaction fixtures |
 
 ## Level L2 — upstream compatibility & references
 
@@ -50,11 +50,13 @@ notice instead of passing — install with `mise install`.
 | --- | --- |
 | Real Devin CLI session runs — invoking a `/pstack:<skill>`, spawning `pstack:<agent>` subagents, observing model-backed behavior | requires a paid Devin environment and model calls; **no static check proves agent runtime quality** — this boundary is explicit and non-negotiable |
 
-`#218` delivered this layer as recorded, non-CI evidence: per-skill
-real-CLI probes and verdicts live in `runtime-verification.md`, and its
-`## 5. Compatibility` section is the support matrix (verified vs
-unsupported vs not-verified surfaces). These stay manual/opt-in
-artifacts — nothing model-backed joins the deterministic checks.
+`#218` delivered the first layer as recorded, non-CI evidence. The
+current-pin matrix is now `runtime-verification.md` `## 6. Current
+integrated runtime matrix`; older matrices remain historical evidence for
+their recorded pins only. Issue `#277`–`#282` evidence lives in the
+`local-*-verification.md` and `local-history-*.md` documents. These stay
+manual/opt-in artifacts — nothing model-backed joins the deterministic
+checks, and blocked/unverified rows are never promoted to PASS.
 
 ## CI policy
 

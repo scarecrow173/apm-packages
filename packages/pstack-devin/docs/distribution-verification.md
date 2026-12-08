@@ -474,3 +474,30 @@ git can identify as directories — pass the existing directory or a path
 inside it (e.g. `build/x.txt`) to `git check-ignore`; a bare
 non-existent `build` reports "not ignored" even though the pattern would
 exclude it once created.
+
+## 9. Current distribution boundary — issue `#283`
+
+Current-pin distribution checks use upstream commit
+`ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8`. The generated Devin plugin still
+contains the byte-pinned upstream tree plus overlay additions recorded in
+`provenance.json`; no same-name `control-cli` or `control-ui` skill is added
+to the plugin. APM remains the only route that deploys the external
+`deslop`, `control-cli`, and `control-ui` skills as transitive `claude_skill`
+dependencies.
+
+The install/remove procedure in §§3–4 remains the supported procedure, but
+its verbatim output is historical evidence for the recorded environment. It
+was not replayed destructively in the `#283` matrix because the machine
+already had `pstack` installed and the issue forbids changing an existing
+install merely for evidence. The current matrix in
+`runtime-verification.md` §6 therefore marks installation as PARTIAL:
+`devin plugins list/info` and a live slash invocation were observed, while
+remove/reinstall was intentionally not performed.
+
+Current deterministic distribution evidence at the integrated head is:
+`check-generated` pass for 644 generated files at upstream tree
+`345e9e6a7408d5ef3c5467b141ca678be1854231`, safety scan 0 findings, compat
+audit 0 unknowns, link check 0 broken/unresolved, role registry 0
+unknown/dead, L3 pack match, and compile expected-na. These checks do not
+prove runtime quality; runtime rows remain separated in
+`runtime-verification.md` §6.

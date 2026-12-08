@@ -88,10 +88,13 @@ surface; `docs/` holds maintainer-facing evidence, not user docs.
   §3.7): a plain prompt with the plugin installed produced a plain
   answer and zero `pstack` activity.
 - Evidence map: real-CLI probes and verdicts in
-  `docs/runtime-verification.md` (its `## 5. Compatibility` is the
-  support matrix); deterministic checks in
-  `docs/verification-matrix.md`; consumer switching guidance in
-  `docs/migration.md`.
+  `docs/runtime-verification.md`. Its `## 6. Current integrated runtime
+  matrix` is the current-pin support matrix; older sections are historical
+  evidence for their recorded pins only. Deterministic checks are in
+  `docs/verification-matrix.md`; consumer switching guidance is in
+  `docs/migration.md`. Local subagent, control-cli/control-ui, and history
+  evidence live in the corresponding `docs/local-*-verification.md` and
+  `docs/local-history-*.md` files.
 
 ## Validation
 

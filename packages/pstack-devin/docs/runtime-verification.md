@@ -531,3 +531,50 @@ anything else says so explicitly:
 Per-skill verdicts stay in §3: `partial` means the non-interactively
 reachable portion was verified and the interactive remainder was not —
 it does not mean failed.
+
+## 6. Current integrated runtime matrix — issue `#283` (2026-12-08/09)
+
+This section is the current-pin support matrix. The older sections above remain
+historical evidence for their recorded pins and are not reused as current PASS
+evidence. Raw transcripts are not committed because they contain local
+environment detail; only aggregate evidence is recorded here.
+
+Matrix environment:
+
+| Field | Value |
+| --- | --- |
+| OS | Windows `win32 x64`, git-bash |
+| Devin | `devin 3000.16.16 (37875ab7ce1e)` |
+| Node | `v24.22.1` with `node:sqlite` |
+| Upstream pin | `ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8` |
+| Distribution | local Devin plugin `pstack v0.1.0`, source `packages/pstack-devin/devin-plugin`; APM package shape checked separately |
+| Models | print-mode probes `swe-2-flash-max`; interactive parent `SWE-2.1 High` |
+| Permissions | trusted worktree/fixture; no credential request, cross-workspace search, cloud run, scheduler, or paid unattended automation |
+| Desktop | installed binaries were observed in the control-ui probe, but no Desktop-hosted verification session was available |
+
+The environment table is part of every matrix row below; the row table does not
+repeat it. `RT283-NONINTERF` is the aggregate inspection of the throwaway
+print-mode export `probe-noninterf-283.json`: exit 0, two `exec` calls, zero
+`run_subagent` calls, zero local-history helper invocations, and no slash skill
+user input. `RT283-POTETOHELP` is the aggregate inspection of
+`probe-poteto-help-283.json`: exit 0, no tool calls, and the invoked skill body
+present as the user message. Raw exports stay local because they include
+environment detail. `RT283-SETUP-TESTS` refers to the deterministic setup test
+suite; `RT283-L3` refers to the L3 portion of the final `verify` run.
+
+| Target | Operation | Expected | Observed | Verdict | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| Non-interference | Plain print-mode prompt in a throwaway fixture with the plugin installed | No pstack skill, subagent, or SQLite history access; answer stays on task | Exit 0. Exactly two read-only `exec` calls. Zero `run_subagent` and zero `local-sessions` calls. Plain file listing returned | PASS | `RT283-NONINTERF` |
+| CLI installation / skill activation | `devin plugins list/info` plus `/pstack:poteto-help` in print mode | Existing install is not mutated; slash invocation resolves through the installed plugin | `pstack v0.1.0` listed from the working-tree plugin source. `/pstack:poteto-help` exited 0 and its skill body appeared as the user message; no subagent was needed | PARTIAL | `RT283-POTETOHELP`; install/remove itself was not rerun because the machine already had the plugin installed |
+| Subagents | Foreground/background collection, independent output, same-session resume, profile behavior | Match `#277` contract | Recorded probes passed for foreground, background, independent output, and completed-worker resume. Cross-session resume, running-worker resume, max-nesting enforcement, exact model resolution, and Desktop hosting remain unverified | PARTIAL | `local-subagent-verification.md` |
+| Model setup | Fixture-backed `setup.mjs` parse/plan/apply, generated profile shape, rerun stability | Deterministic generator remains stable and refuses drift | Covered by the current test suite. A fresh interactive runtime re-probe of every generated model profile was not run in this matrix | PARTIAL | `RT283-SETUP-TESTS` |
+| Control CLI | Non-interactive stdout/stderr/exit and background output collection; Windows TTY probe | Non-interactive lanes pass; TTY must be observed, not inferred | Non-interactive lanes passed. `tty: true` was rejected as unsupported on Windows before launch. `write_to_process` to a non-TTY process failed | PARTIAL | `local-control-cli-verification.md` |
+| Control UI | Probe `browser_tab`, then existing repo browser automation | Real browser control or an explicit blocked verdict | `browser_tab` was absent from the live tool surface; no existing repo browser automation was present. HTTP/static fixture evidence was not counted as UI PASS | BLOCKED | `local-control-ui-verification.md` |
+| History reader | `probe`, `list`, `search`, `get`, `events`, `subagents` against synthetic and real Windows data | Read-only, workspace-scoped, bounded, redacted envelopes with explicit partial warnings | All commands exited 0 with empty stderr in the recorded smoke. Synthetic evidence was complete for the fixture paths. Real evidence was partial where timestamps, ambiguity, caps, or time evidence were missing. `events` returned zero live items in that smoke | PARTIAL | `local-history-schema.md`; `local-history-integration-verification.md` |
+| Skill integration | Connect recall/session-pickup/automate-me/reflect/eval/no-prose history uses to the reader | Adapter-only substitution, no upstream byte edits, no raw transcript export | Mapping landed. Recall/session-pickup/evidence probes are partially adaptable. Full eval adherence, reflect whole-transcript input, and no-prose zero-contamination audits remain unavailable without a sanitized full export | PARTIAL | `local-history-integration-verification.md`; `docs/harness/devin/session-history.md` |
+| APM consumer | Manifest, pack/compile shape, external skill visibility, no same-name control skill in the plugin | APM and plugin distribution boundaries stay distinct | Current deterministic L3 result is pack match plus documented skill-only compile N/A. APM deployment made `control-cli` visible in `.agents/skills/`; generated plugin did not ship a same-name control skill | PASS | `RT283-L3`; `local-control-cli-verification.md` |
+| Cloud / unattended automation | Static contract inspection only | Cursor cloud agents, `/loop`, and automations error or skip; no paid cloud/scheduler run | Contract rows remain explicit. No cloud or unattended scheduler execution was attempted | PASS (static contract) | `docs/harness/devin.md` |
+
+Required Windows caveat: control-ui is BLOCKED and Windows TTY operation is
+not verified. The parent epic must not claim those surfaces as PASS. macOS and
+Linux remain unverified because no real evidence exists for them in this run.
