@@ -6,12 +6,12 @@ upstream:
   repo: cursor/plugins
   host: github.com
   path: harness/pstack/claude-code
-  commit: 0b46ec399d55f2829e88822998f53b84944837d3
+  commit: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
 # Observed during APM 0.33.0 verification (issue #212); refreshed by
 # apply-update from the regenerated lockfile/provenance. Informational
 # audit fields only -- upstream.commit is the sole authority.
 observed:
-  upstream_version: "0.15.46"
+  upstream_version: "0.15.51"
   apm_package_type: agent_plugin
-  apm_content_hash: sha256:94d1fe1b39654180961d640b61357be49fa5c802acac361d14524818d1fccc59
-  upstream_file_count: 539
+  apm_content_hash: sha256:62e53f4ef86b27f20c5c17f91ed8f002822d2b44971add3808ef0e935822358d
+  upstream_file_count: 629
