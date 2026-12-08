@@ -54,9 +54,9 @@ Do not inline large files when a path is enough. The parent owns `ask_user_quest
 
 ## Choose foreground or background
 
-Foreground is the default. Use it when the parent needs the result before continuing, when the work may need a new permission approval, or when `read_subagent` is unavailable.
+Omitting `is_background` runs the worker in the foreground. Set the field explicitly rather than relying on that tool default. Use foreground when the parent needs the result before continuing, when the work may need a new permission approval, or when `read_subagent` is unavailable.
 
-Use `is_background: true` for independent parallel work or read-only work whose permissions are already sufficient. The live tool contract says a foreground subagent can prompt for tool approval, while unapproved tools are auto-denied in a background subagent. Do not ask for broader permissions to make background execution easier. If approval is denied or unavailable, report the denial and do not count the work as complete.
+Use `is_background: true` for independent parallel work, routine pstack fan-out whose permissions are already sufficient, and read-only work. The live tool contract says a foreground subagent can prompt for tool approval, while unapproved tools are auto-denied in a background subagent. Do not ask for broader permissions to make background execution easier. If approval is denied or unavailable, report the denial and do not count the work as complete.
 
 Run independent background workers in parallel when their outputs are isolated. Run foreground workers sequentially when foreground behavior is required.
 

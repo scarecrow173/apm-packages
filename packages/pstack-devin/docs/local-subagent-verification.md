@@ -271,7 +271,9 @@ status=written
 
 ## 4. Missing-profile interpretation
 
-The live schema requires `profile` on `run_subagent`. A call without the key is invalid at call construction time in this interface, so there is no runtime missing-profile behavior to probe. The contract therefore treats a missing profile key as a caller error and requires an explicit profile choice.
+The exposed schema declares `profile` required on `run_subagent`. Several exploratory outputs in the live transcript had labels such as `missing-profile` or `profile-key-omitted`, but after-the-fact inspection of the local session's tool-call records showed that those calls still carried `profile="pstack-inherit"` in `rawInput`. They were invalid controls and are not evidence that an omitted profile runs. Likewise, the `invalid-profile-unexpectedly-ran` output came from a control call that actually used the valid `subagent_explore` profile; the true invalid `pstack:does-not-exist` call failed to start.
+
+No true missing-profile runtime call was constructed. The contract therefore treats a missing profile key as a caller/schema error because the live schema requires `profile`. Runtime behavior if a malformed call bypasses schema validation remains unverified.
 
 ## 5. Unverified items
 
@@ -281,6 +283,7 @@ The live schema requires `profile` on `run_subagent`. A call without the key is 
 - Resume of a still-running worker.
 - Background denial of a write that needs new approval outside the trusted worktree.
 - The exact model resolution of `subagent_general` and `pstack:poteto-agent` in this session.
+- Runtime behavior of a malformed `run_subagent` call that omits `profile` despite the schema.
 - Enforcement of `max-nesting: 3`.
 - The 600-second `read_subagent` timeout cap at runtime.
 - Whether a running session picks up newly installed or newly written profiles.
