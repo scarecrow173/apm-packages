@@ -57,11 +57,14 @@ These checks ran from the worktree root unless the command says otherwise:
 | `mise exec -- pnpm --dir scripts/pstack-devin test` | 181 tests passed, 0 failed. |
 | `mise exec -- pnpm --dir scripts/pstack-devin run build` | `built ...\packages\pstack-devin\devin-plugin: 637 files, upstream tree 345e9e6a7408d5ef3c5467b141ca678be1854231`. |
 | `PSTACK_DEVIN_CHECK_PRECOMMIT=1 mise exec -- pnpm --dir scripts/pstack-devin run check-generated` | `check-generated PASS: 637 files, upstream tree 345e9e6a7408d5ef3c5467b141ca678be1854231`. Pre-commit mode was required because this task forbids a commit. |
+| `PSTACK_DEVIN_CHECK_PRECOMMIT=1 mise exec -- pnpm --dir scripts/pstack-devin run verify` | Exit 0. Nested `check-generated` passed with the same 637-file tree; safety scan reported 0 findings; L2 reported 0 unknown compat terms, 0 broken/unresolved links, and 0 unknown/dead roles; L3 passed; 181 tests passed, 0 failed. |
 | `mise exec -- pnpm --dir scripts/pstack-devin run lint:md` | Exit 0, 40 files linted, 0 issues. |
 | `mise exec -- pnpm --dir scripts/pstack-devin run verify:l2` | Compat audit: 634 files, 754 findings, 0 unknowns. Link check: 153 files, 826 refs resolved, 0 broken, 0 unresolved. Role registry: 0 unknown, 0 dead. |
 | `mise exec -- pnpm --dir scripts/pstack-devin run check:safety` | 637 files scanned, 0 findings. |
 | `mise exec -- pnpm --dir scripts/pstack-devin run verify:l3` | Pack match, compile expected-na, layout 0, separation 0, marketplace checks 0. |
 | `mise exec -- pnpm --dir scripts/pstack-devin exec tsc --noEmit` | Exit 2 on pre-existing `src/apply-update.ts` `is_dev` type errors at lines 359 and 360. No new type error in the files changed for this issue was reported. |
+
+Plain `mise exec -- pnpm --dir scripts/pstack-devin run verify` was also probed and did not pass `verify:l1` in this uncommitted worktree. The underlying gate is the non-pre-commit `check-generated` index-vs-HEAD clean check in `scripts/pstack-devin/src/check.ts`; it is designed to reject regenerated output that has not been committed. Because this issue's instructions forbid a commit, the pre-commit-mode aggregate above is the applicable verifier.
 
 The first contract-test run before implementation failed as intended: missing `browser_tab` in `devin.md`, missing `docs/harness/devin/control-ui.md`, the old `extskill:control-ui` vocabulary note, and missing fixture server files. That run also exposed missing worktree APM assets; `mise install` and `apm install` restored those assets before the passing runs.
 
