@@ -53,9 +53,9 @@ function fail(ctx, warning) {
   warnOnce(ctx, warning);
 }
 
-function skipped(ctx, kind) {
+function skipped(ctx, kind, count = 1) {
   ctx.complete = false;
-  ctx.skipCounts.set(kind, (ctx.skipCounts.get(kind) ?? 0) + 1);
+  ctx.skipCounts.set(kind, (ctx.skipCounts.get(kind) ?? 0) + count);
 }
 
 function finish(ctx, data) {
@@ -636,7 +636,12 @@ function sourceNodeIds(ctx, row) {
       skipped(ctx, "invalid-json");
       return [];
     }
-    return value.filter((entry) => Number.isInteger(entry));
+    const ids = value.filter((entry) => Number.isInteger(entry));
+    if (ids.length > 8) {
+      skipped(ctx, "source-node-cap", ids.length - 8);
+      return ids.slice(0, 8);
+    }
+    return ids;
   } catch {
     skipped(ctx, "invalid-json");
     return [];
@@ -751,6 +756,25 @@ function toolCallName(call) {
     nestedString(call, ["function", "name"]);
 }
 
+function objectOrJsonObject(value) {
+  if (value !== null && typeof value === "object") return value;
+  if (typeof value !== "string" || Buffer.byteLength(value, "utf8") > ROW_INPUT_CAP_BYTES) {
+    return undefined;
+  }
+  try {
+    const parsed = JSON.parse(value);
+    return parsed !== null && typeof parsed === "object" ? parsed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function toolCallArguments(call) {
+  if (call === null || typeof call !== "object") return undefined;
+  return objectOrJsonObject(call.arguments) ??
+    objectOrJsonObject(call.function?.arguments);
+}
+
 function subagentCorrelations(ctx, sessionId) {
   const correlations = new Map();
   if (ctx.schema.capabilities.messageNodes !== "available") return correlations;
@@ -779,9 +803,10 @@ function subagentCorrelations(ctx, sessionId) {
         nestedString(call, ["tool_call_id"]) ??
         nestedString(call, ["call_id"]);
       if (callId === undefined) continue;
+      const args = toolCallArguments(call);
       spawnCalls.set(callId, {
-        profile: nestedString(call, ["arguments", "profile"]),
-        model: nestedString(call, ["arguments", "model"]),
+        profile: nestedString(args, ["profile"]),
+        model: nestedString(args, ["model"]),
       });
     }
   }

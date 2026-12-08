@@ -601,6 +601,82 @@ test("subagents reads head fields, correlates profile only through measured run_
   assert.ok(!res.stdout.includes(SECRET));
 });
 
+test("events caps source-node correlation lookups and reports excess IDs", () => {
+  const root = tmpdir();
+  const workspace = path.join(root, "workspace");
+  fs.mkdirSync(workspace, { recursive: true });
+  const dbFile = path.join(root, "sessions.db");
+  const db = createQueryFixtureDatabase(dbFile);
+  const now = nowSeconds();
+  addVisibleSession(db, workspace, { id: "events-cap", mainChainId: 10 });
+  addMessage(db, { sessionId: "events-cap", nodeId: 10, createdAt: now - 20, role: "assistant", content: "late timestamp" });
+  addMessage(db, { sessionId: "events-cap", nodeId: 11, createdAt: now - 19, role: "assistant", content: "later timestamp" });
+  addToolCall(db, {
+    sessionId: "events-cap",
+    toolCallId: "call-capped",
+    toolCallJson: JSON.stringify({ toolCallId: "call-capped", status: "completed" }),
+    sourceNodeIds: JSON.stringify([100, 101, 102, 103, 104, 105, 106, 107, 10, 11]),
+  });
+  db.close();
+
+  const res = runCli(["events", "--db", dbFile, "--workspace", workspace, "--session-id", "events-cap"]);
+  assertSuccess(res);
+  assert.equal(res.json.complete, false);
+  assert.deepEqual(res.json.data.items, []);
+  assert.ok(warningWith(res.json, "source-node-cap:2"));
+  assert.ok(warningWith(res.json, "event-time-unproven"));
+});
+
+test("subagents correlates object and JSON-string function arguments", () => {
+  const root = tmpdir();
+  const workspace = path.join(root, "workspace");
+  fs.mkdirSync(workspace, { recursive: true });
+  const dbFile = path.join(root, "sessions.db");
+  const db = createQueryFixtureDatabase(dbFile);
+  const now = nowSeconds();
+  addVisibleSession(db, workspace, { id: "subs-args", mainChainId: 10 });
+  const variants = [
+    ["run-object", "agent-object", { name: "run_subagent", arguments: { profile: "pstack:poteto-agent", model: "model-a" } }],
+    ["run-fn-object", "agent-fn-object", { function: { name: "run_subagent", arguments: { profile: "pstack-inherit", model: "model-b" } } }],
+    ["run-fn-string", "agent-fn-string", { function: { name: "run_subagent", arguments: JSON.stringify({ profile: "pstack-inherit-ro", model: "model-c" }) } }],
+    ["run-string", "agent-string", { name: "run_subagent", arguments: JSON.stringify({ profile: "subagent_explore", model: "model-d" }) }],
+  ] as const;
+  variants.forEach(([callId, agentId, call]: any, index) => {
+    addMessage(db, {
+      sessionId: "subs-args",
+      nodeId: 10 + index * 2,
+      createdAt: now - 10 + index,
+      role: "assistant",
+      content: "spawn",
+      toolCalls: [{ id: callId, ...call }],
+    });
+    addMessage(db, {
+      sessionId: "subs-args",
+      nodeId: 11 + index * 2,
+      parentNodeId: 10 + index * 2,
+      createdAt: now - 9 + index,
+      role: "tool",
+      content: "accepted",
+      toolCallId: callId,
+      extensions: { "subagent/agent_id": agentId },
+    });
+    addSubagentHead(db, { sessionId: "subs-args", agentId, chainNodeId: 11 + index * 2, updatedAt: now - index });
+  });
+  db.close();
+
+  const res = runCli(["subagents", "--db", dbFile, "--workspace", workspace, "--session-id", "subs-args"]);
+  assertSuccess(res);
+  const byId = new Map(res.json.data.items.map((item: any) => [item.agentId, item]));
+  assert.equal(byId.get("agent-object").profile, "pstack:poteto-agent");
+  assert.equal(byId.get("agent-object").model, "model-a");
+  assert.equal(byId.get("agent-fn-object").profile, "pstack-inherit");
+  assert.equal(byId.get("agent-fn-object").model, "model-b");
+  assert.equal(byId.get("agent-fn-string").profile, "pstack-inherit-ro");
+  assert.equal(byId.get("agent-fn-string").model, "model-c");
+  assert.equal(byId.get("agent-string").profile, "subagent_explore");
+  assert.equal(byId.get("agent-string").model, "model-d");
+});
+
 test("missing optional tables produce empty unknown evidence rather than a database error", () => {
   const root = tmpdir();
   const workspace = path.join(root, "workspace");
