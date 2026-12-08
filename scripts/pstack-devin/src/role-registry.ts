@@ -66,10 +66,12 @@ const CONTEXTS: ReadonlyArray<{ context: string; re: RegExp }> = [
 
 /** Backticked tokens that satisfy ROLE_SHAPE inside a role-reference
  *  context but are not role labels. Every entry must carry a
- *  justification — an unexplained suppression is a silent pass.
- *  Currently empty: the shipped upstream tree extracts only real roles. */
+ *  justification — an unexplained suppression is a silent pass. */
 const IGNORE = new Map<string, string>([
-  // ["token", "why it matches a context but is not a role label"],
+  [
+    "class",
+    "Mermaid `class` command in statechart render guidance; `class` lines denote emitted diagram syntax, not a pstack role",
+  ],
 ]);
 
 /** Recursive rel-path list (forward slashes, sorted). */

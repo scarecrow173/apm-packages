@@ -67,4 +67,5 @@ export const VOCABULARY: VocabEntry[] = [
   { pattern: /\bPeleError\b/, label: "prose:pele-error", cls: "devin-only", note: "pele renderer error class (skills/statechart/references/render.md:3)" },
   { pattern: /\b(?:UserId|OrderId)\b/, label: "prose:branded-ids", cls: "devin-only", note: "branded-type examples (skills/principle-type-system-discipline/SKILL.md:11)" },
   { pattern: /\bDerivedData\b/, label: "prose:derived-data", cls: "devin-only", note: "Xcode cache directory name (skills/poteto-mode/playbooks/worktree-cleanup.md:8)" },
+  { pattern: /\b(?:BranchFold|CustomAxiom|EquationArms|ErrorTactic|InlineSubproof|NativeDecide|TermMode|WithSorry)\b/, label: "prose:lean-corpus-names", cls: "devin-only", note: "Lean fixture module/type identifiers in generated corpus reports (skills/statechart/scripts/test/lean-corpus/*/report.md)" },
 ];

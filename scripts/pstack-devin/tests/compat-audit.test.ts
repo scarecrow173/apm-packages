@@ -63,3 +63,23 @@ test("cloud environment requirement classified error", () => {
   const r = auditTree(root, files);
   assert.equal(r.findings.find((f) => f.label === "field:environment:cloud")?.cls, "error");
 });
+
+test("Lean corpus module identifiers are prose, not harness APIs", () => {
+  const names = [
+    "BranchFold",
+    "CustomAxiom",
+    "EquationArms",
+    "ErrorTactic",
+    "InlineSubproof",
+    "NativeDecide",
+    "TermMode",
+    "WithSorry",
+  ];
+  const { root, files } = fixture({
+    "skills/statechart/scripts/test/lean-corpus/BranchFold/report.md":
+      names.map((n) => `Module: \`${n}\``).join("\n") + "\n",
+  });
+  const r = auditTree(root, files);
+  assert.equal(r.unknowns.length, 0);
+  assert.ok(r.findings.some((f) => f.label === "prose:lean-corpus-names"));
+});

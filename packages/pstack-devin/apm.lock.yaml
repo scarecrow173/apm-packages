@@ -4,8 +4,8 @@ dependencies:
 - repo_url: cursor/plugins
   name: control-cli
   host: github.com
-  resolved_commit: 0b46ec399d55f2829e88822998f53b84944837d3
-  resolved_ref: 0b46ec399d55f2829e88822998f53b84944837d3
+  resolved_commit: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
+  resolved_ref: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
   version: unknown
   virtual_path: cursor-team-kit/skills/control-cli
   is_virtual: true
@@ -22,8 +22,8 @@ dependencies:
 - repo_url: cursor/plugins
   name: control-ui
   host: github.com
-  resolved_commit: 0b46ec399d55f2829e88822998f53b84944837d3
-  resolved_ref: 0b46ec399d55f2829e88822998f53b84944837d3
+  resolved_commit: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
+  resolved_ref: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
   version: unknown
   virtual_path: cursor-team-kit/skills/control-ui
   is_virtual: true
@@ -40,8 +40,8 @@ dependencies:
 - repo_url: cursor/plugins
   name: deslop
   host: github.com
-  resolved_commit: 0b46ec399d55f2829e88822998f53b84944837d3
-  resolved_ref: 0b46ec399d55f2829e88822998f53b84944837d3
+  resolved_commit: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
+  resolved_ref: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
   version: unknown
   virtual_path: cursor-team-kit/skills/deslop
   is_virtual: true
@@ -58,13 +58,13 @@ dependencies:
 - repo_url: cursor/plugins
   name: pstack
   host: github.com
-  resolved_commit: 0b46ec399d55f2829e88822998f53b84944837d3
-  resolved_ref: 0b46ec399d55f2829e88822998f53b84944837d3
-  version: 0.15.46
+  resolved_commit: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
+  resolved_ref: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
+  version: 0.15.51
   virtual_path: harness/pstack/claude-code
   is_virtual: true
   package_type: agent_plugin
-  content_hash: sha256:94d1fe1b39654180961d640b61357be49fa5c802acac361d14524818d1fccc59
+  content_hash: sha256:62e53f4ef86b27f20c5c17f91ed8f002822d2b44971add3808ef0e935822358d
   is_dev: true
   target_subset:
   - copilot

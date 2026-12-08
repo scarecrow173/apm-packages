@@ -54,12 +54,12 @@
   },
   "schema": "pstack-devin/provenance@1",
   "upstream": {
-    "commit": "0b46ec399d55f2829e88822998f53b84944837d3",
-    "file_count": 539,
+    "commit": "ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8",
+    "file_count": 629,
     "host": "github.com",
     "path": "harness/pstack/claude-code",
     "repo": "cursor/plugins",
-    "tree_sha": "981f85d5c2c31bfdf2171b83ec518958e1584d8e",
-    "version": "0.15.46"
+    "tree_sha": "345e9e6a7408d5ef3c5467b141ca678be1854231",
+    "version": "0.15.51"
   }
 }

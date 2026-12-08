@@ -1,5 +1,24 @@
 # Build verification log — generated `devin-plugin/` (issues `#213`/`#214`)
 
+## Lean 4 statechart update (2026-12-08)
+
+`apply:update ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8` updated upstream
+pstack from `0.15.46` to `0.15.51`. The update report was a simple update
+after adapter review classified two non-API shapes: generated Lean fixture
+module names are prose identifiers, and Mermaid `class` lines are diagram
+syntax rather than a pstack role. `check-generated` matched all 636 files
+at upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231` — 629 upstream
+files, 6 overlay additions, and the generated `provenance.json`. The two
+allowlisted overwrites remain `agents/poteto-agent.md` and
+`skills/setup-pstack/SKILL.md`; neither overwrite payload changed.
+
+The apply pipeline's full `verify` passed: 178/178 tests, safety scan 0
+findings, compat audit 633 files with 731 findings and 0 unknowns, link
+check 0 broken and 0 unresolved, role registry 0 unknown and 0 dead, and
+L3 distribution pack match. Upstream adds the `no-prose` and `reframe`
+skills and extends `statechart` with Lean 4 proof audit/chart output.
+Manual Devin CLI re-verification remains required and was not run.
+
 ## Windows statechart update (2026-12-01)
 
 `apply:update 0b46ec399d55f2829e88822998f53b84944837d3` updated upstream

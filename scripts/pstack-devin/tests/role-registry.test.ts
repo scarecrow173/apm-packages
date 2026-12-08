@@ -103,6 +103,17 @@ test("in place of / configures / `<role>` model phrasings extract", () => {
   assert.equal(r.dead.length, 0);
 });
 
+test("Mermaid class command in render guidance is not a role", () => {
+  const { root, rolesJson } = fixture(["alpha role"], {
+    "skills/statechart/references/render.md":
+      "Lean charts emit `classDef` and `class` lines for marks. " +
+      "Use the `alpha role` line.\n",
+  });
+  const r = checkRoles(root, rolesJson);
+  assert.equal(r.unknown.length, 0);
+  assert.equal(r.dead.length, 0);
+});
+
 test("malformed roles.json throws", () => {
   const root = mkdtempSync(join(tmpdir(), "role-registry-"));
   const rolesJson = join(root, "roles.json");
