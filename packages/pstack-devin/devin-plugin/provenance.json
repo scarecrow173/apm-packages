@@ -24,7 +24,11 @@
       },
       {
         "path": "docs/harness/devin.md",
-        "sha256": "c27eaa5b1cbe4bab712fc27f616d67ce7d8e5c305205b71ada056b15bd82077c"
+        "sha256": "44f383232d15e80ee7ec068e040b4bcfe3ab86913f3312534d370b42f9afaadc"
+      },
+      {
+        "path": "docs/harness/devin/control-cli.md",
+        "sha256": "55810e2459d6ab10480ac5c1e435adc8955b1d416be432204407136b96b8a596"
       },
       {
         "path": "docs/harness/devin/subagents.md",
