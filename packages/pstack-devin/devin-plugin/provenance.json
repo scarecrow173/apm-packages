@@ -28,11 +28,11 @@
       },
       {
         "path": "scripts/local-sessions.mjs",
-        "sha256": "2eee4537ef407eccb2f9231d2b9fde9ab217d5e37a7bd7ef86fee80d0ae30605"
+        "sha256": "9f9d78e6162e0a32cab6f2985d5534fb9baa55d475582f21e5cf9553e86b1f65"
       },
       {
         "path": "scripts/local-sessions/db.mjs",
-        "sha256": "7a92a27f54b871b49f302b5e10763a6fefc9f85af68c540899a67934b8f702ca"
+        "sha256": "a6901bf88d119409e1d88eb85127f5c50be1958aeb5f7f009834a5e8f5780999"
       },
       {
         "path": "skills/setup-pstack-devin/SKILL.md",
