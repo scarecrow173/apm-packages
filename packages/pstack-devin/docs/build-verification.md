@@ -1,5 +1,19 @@
 # Build verification log — generated `devin-plugin/` (issues `#213`/`#214`)
 
+## Final integration documentation (2026-12-09)
+
+Issue `#283` changes maintainer/user documentation and one package-structure contract test only. It does not change `overlay/`, `upstream.yml`, `apm.yml`, or the generated file set. A build was still rerun as the final regeneration gate. The tree remains 644 files at upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231`: 629 upstream files, 14 overlay additions, and generated `provenance.json`. The upstream pin did not move.
+
+Validation passed:
+
+- `pnpm --dir scripts/pstack-devin run build`: 644 files, upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231`.
+- `pnpm --dir scripts/pstack-devin run check-generated`: PASS, same 644 files and tree.
+- `pnpm --dir scripts/pstack-devin run verify`: PASS. `check-generated` PASS; safety scan 644 files, 0 findings; compat audit 0 unknowns; link check 0 broken and 0 unresolved; role registry 0 unknown and 0 dead; L3 pack match; marketplace checks clean; 230/230 tests passed.
+- `pnpm --dir scripts/pstack-devin run lint:md`: 47 files, 0 issues.
+- `.devin/skills/verify-pstack-devin/scripts/doctor.mjs`: exit 0; the verification-skill feature map needed no update because `#283` added no maintainer-facing package script.
+
+Direct upstream fetches remain unreliable in this Windows environment. The final build/check used Git's per-command `url.<cache>.insteadOf` rewrite to the already pinned local object cache at the same upstream commit. The generated output was then verified by `check-generated`; no generated file was hand-edited.
+
 ## Local history adapter overlay (2026-12-08)
 
 Issues `#282` and its review hardening add the Devin session-history adapter contract and correct history evidence boundaries. The regenerated tree has 644 files at upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231`: 629 upstream files, 14 overlay additions, and generated `provenance.json`. The upstream pin did not move.

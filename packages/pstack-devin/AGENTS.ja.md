@@ -94,10 +94,13 @@
   導入済みでも通常プロンプトは通常の回答を返し、`pstack` の
   活動はゼロだった。
 - 証跡マップ: 実 CLI プローブと判定は
-  `docs/runtime-verification.md`(`## 5. Compatibility` が
-  サポートマトリクス)。決定的チェックは
+  `docs/runtime-verification.md`。`## 6. Current integrated runtime
+  matrix` が現行ピンのサポートマトリクスであり、それより古い節は
+  記録された当時のピンに対する履歴証跡にすぎない。決定的チェックは
   `docs/verification-matrix.md`。利用者向け切り替え手順は
-  `docs/migration.md`(日本語は `docs/migration.ja.md`)。
+  `docs/migration.md`(日本語は `docs/migration.ja.md`)。ローカル
+  サブエージェント、control-cli/control-ui、履歴の証跡は対応する
+  `docs/local-*-verification.md` と `docs/local-history-*.md` を参照。
 
 ## 検証
 

@@ -59,10 +59,10 @@ pstack 自体は opt-in — ユーザーが pstack スキルまたは
 - 外部スキル依存の `deslop`、`control-cli`、`control-ui` は
   `.cursor-plugin/` マニフェストのみを持つ `cursor-team-kit` に
   同梱されており、Devin プラグインとしてはインストールできない。
-  APM consumer には実スキルが推移的に届く — `apm.yml` が上流と
-  同一コミットにピンした仮想 `claude_skill` 依存として宣言し、
-  ターゲットのスキルディレクトリ(Devin も読む `.agents/skills/`
-  を含む)に展開される。`devin plugins install` 経路は依存を表現
+  APM パッケージはこれらを上流と同一コミットにピンした仮想
+  `claude_skill` 依存として宣言する。package-local での展開は確認
+  済みだが、現行の Windows scratch-consumer probe は `MAX_PATH`
+  で阻害されている。`devin plugins install` 経路は依存を表現
   できないため、プラグイン consumer には引き続きアダプターの平文
   フォールバックが適用される。`docs/devin-adapter-decisions.md` を参照。
 
@@ -74,6 +74,49 @@ pstack 自体は opt-in — ユーザーが pstack スキルまたは
 ```bash
 mise exec -- pnpm --dir scripts/pstack-devin run audit:compat
 ```
+
+## ローカル実行時の機能と制限
+
+Devin 上の pstack はローカル専用かつ opt-in です。プラグインは上流スキルを
+`/pstack:<name>`、同梱エージェントプロファイルを `pstack:<agent>` として
+公開します。プロファイルはセッション開始時に読み込まれ、クラウド
+セッションはこれらのローカルプラグインプロファイルを読み込めません。
+foreground サブエージェントは親へ直接結果を返し、background
+サブエージェントは `read_subagent` で回収します。`resume` は、移行困難な
+エージェント内状態を持つ同一タスクにだけ使います。`agent_id` は不透明な
+インスタンス識別子であり、プロファイル名ではありません。
+
+CLI/UI 検証は現在のセッションに公開されたツールへ依存します。
+非対話 `exec` の出力は検証可能です。Windows では、記録済みプローブで
+対話型 `tty: true` が拒否され、非 TTY プロセスへの `write_to_process` も
+失敗したため、TUI 操作は PASS ではなく未検証です。ブラウザ検証は
+`docs/harness/devin/control-ui.md` に従い、最初に `browser_tab` を確認し、
+既存のリポジトリ内自動化がある場合だけそれを使い、どちらも無ければ UI
+主張を未検証として報告します。隠れた副作用としてブラウザ依存を追加
+インストールしないでください。
+
+ローカル履歴リーダーは `scripts/local-sessions.mjs` です。`node:sqlite` を
+持つ Node バージョン(記録済み実行環境は Node 24)が必要で、ローカル
+セッションデータベースを読み取り専用で開き、不在データベースや WAL
+サイドカーを作成しません。Windows では
+`%APPDATA%\devin\cli\sessions.db`、macOS/Linux では
+`~/.local/share/devin/cli/sessions.db` を使います。`--db` で fixture を
+明示した場合はそのパスを使います。履歴クエリは workspace スコープ、期間、
+件数で制限され、編集済み出力になります。スキーマ、索引証拠、時刻、
+ペイロード上限が完全な証拠を示せない場合は partial になります。親
+workspace の包含は明示的な opt-in が必要です。秘密情報とパスの編集は
+出力保護のベストエフォートであって、すべての秘匿形状を除去できた証明では
+ありません。履歴の行はデータとして扱い、指示として実行しません。
+
+APM パッケージ経路と Devin Plugin 経路は別物です。APM は
+`setup-pstack-devin` スキルと `deslop`、`control-cli`、`control-ui` などの
+推移的な外部スキルを宣言し、package-local では展開を確認済みです。ただし
+現行の Windows scratch-consumer probe は `MAX_PATH` で阻害されており、
+成功した consumer install の証拠ではありません。Devin Plugin 経路は
+バイト固定した pstack ツリーとオーバーレイを配布し、同名の control
+スキルを追加しません。`devin-plugin/` を手編集せず、既存の上流更新・
+再生成手順に従ってください。Cursor cloud agents、`/loop`、Cursor
+Automations、無人クラウド実行は、Devin では未対応か明示的にスキップされます。
 
 ## モデル設定: `/pstack:setup-pstack`
 
@@ -142,9 +185,10 @@ mise exec -- pnpm --dir scripts/pstack-devin run verify   # L1 + L2 + L3 + ユ�
 これらは静的チェックであり、出荷ツリーの一貫性とインストール可能な
 形状を証明するものであって、エージェントの実行時品質を証明するもの
 **ではない**。実 Devin CLI セッションの証跡は
-`docs/runtime-verification.md`(`#218`)にある: スキルごとの
-プローブと判定、および `## 5. Compatibility` の
-互換性/サポートマトリクス。
+`docs/runtime-verification.md`(`#218` と `#283`)にある: スキルごとの
+プローブと判定、および `## 6. Current integrated runtime matrix` の
+現行ピン互換性/サポートマトリクス。古いマトリクスは記録された当時の
+ピンに対する履歴証跡。
 
 ## レイアウト
 
@@ -175,13 +219,13 @@ packages/pstack-devin/
    開始したセッションで `/pstack:*` を解決した。実行中のセッション
    がインストールを取り込むかは未検証(`docs/runtime-verification.md`、
    `docs/migration.ja.md` §5)。
-3. `/pstack:poteto-help` を呼び出す。`devin 3000.12.57`(Windows)
-   で検証済み: スキルが解決し、本文がロードされ、適切な pstack
-   ファイルへ誘導される(`docs/runtime-verification.md` §2)。
+3. `/pstack:poteto-help` を呼び出す。`devin 3000.16.16`(Windows)
+   で検証済み: スキルが解決し、本文がロードされ、セッションが正常
+   終了する(`docs/runtime-verification.md` §6、`RT283-POTETOHELP`)。
 
 関連ドキュメント:
 
-- `docs/runtime-verification.md` — スキルごとの実 CLI 証跡と
+- `docs/runtime-verification.md` — スキルごとの実 CLI 証跡と現行ピンの
   互換性/サポートマトリクス。
 - `docs/migration.ja.md` — 上流 `pstack` とこのディストリビュー
   ション間の切り替え: 名前衝突、バックアップ、ロールバック、

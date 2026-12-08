@@ -126,9 +126,9 @@ Each run appends a dated section below.
 ## Consumer probe — 2026-11-17 (path source)
 
 - platform: win32
-- apm: `C:\Users\akiyoshi\AppData\Local\mise\installs\github-microsoft-apm\0.33.0\apm.exe` (resolved via `mise which apm`)
+- apm: `<mise-apm>` (resolved via `mise which apm`)
 - source: `path:` dependency on the working tree (offline)
-- command: `apm install` in scratch `C:\Users\akiyoshi\AppData\Local\Temp\pstack-consumer-3hC10N`
+- command: `apm install` in scratch `<scratch>`
 - exit: 0
 - lockfile written: yes
 - vendored under `apm_modules/`: 580 files
@@ -144,17 +144,52 @@ Output (verbatim tail):
 
 ```text
 [>] Installing dependencies from apm.yml...
-[>] Resolving 
+[>] Resolving
 G:/repositry/apm-packages/.worktrees/pstack-devin-216/packages/pstack-devin...
 [i] Targets: codex  (source: apm.yml)
-  [+] 
-G:/repositry/apm-packages/.worktrees/pstack-devin-216/packages/pstack-devin 
+  [+]
+G:/repositry/apm-packages/.worktrees/pstack-devin-216/packages/pstack-devin
 (local)
   |-- 1 skill(s) integrated -> .agents/skills/
 [i] Added apm_modules/ to .gitignore
   [i] Skipped inactive experimental resolver for target 'copilot-cowork' during
 lockfile reconciliation.
-  [i] Skipped inactive experimental resolver for target 'copilot-app' during 
+  [i] Skipped inactive experimental resolver for target 'copilot-app' during
 lockfile reconciliation.
 [*] Installed 1 APM dependency in 1.6s.
+```
+
+## Consumer probe — 2026-12-09 (path source)
+
+- platform: win32
+- apm: `<mise-apm>` (resolved via `mise which apm`)
+- source: `path:` dependency on the working tree (offline)
+- command: `apm install` in scratch `<scratch>`
+- exit: 1
+- lockfile written: no
+- vendored under `apm_modules/`: 0 files
+- deployed primitives (outside `apm_modules/`):
+
+```text
+(none)
+```
+
+Output (redacted tail):
+
+```text
+[>] Installing dependencies from apm.yml...
+[>] Resolving
+<worktree>/packages/pstack-devin...
+[i] Targets: codex  (source: apm.yml)
+  [x] 1 package failed:
+    +-
+<worktree>/packages/pstack-devin --
+Failed to download dependency _local/pstack-devin: [WinError 206]
+ファイル名または拡張子が長すぎます。:
+'<scratch>\\apm_modules
+\\.apm-resolution-staging\\06cac29aadfa\\replacements\\15cc399c9f37744b\\apm_mo
+dules\\cursor\\plugins\\harness\\pstack\\claude-code\\skills\\create-verificati
+on-skill\\references\\feature-map-example'
+[x] Installation failed with 1 error(s) in 0.2s. No install transaction changes
+were committed.
 ```
