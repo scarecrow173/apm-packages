@@ -24,7 +24,7 @@
       },
       {
         "path": "docs/harness/devin.md",
-        "sha256": "359408cf854f828a3f35da23b20688af711a25f51972ec18e8321a558b91ef64"
+        "sha256": "6b60b92f6324bc4b4b321e476f6ee679a1a15bd4760a64ccc8081c3534b005e7"
       },
       {
         "path": "docs/harness/devin/control-cli.md",
@@ -33,6 +33,10 @@
       {
         "path": "docs/harness/devin/control-ui.md",
         "sha256": "6962255db169b568a172822172f60622852dd104c27f2d3f173ffefa68a43d6d"
+      },
+      {
+        "path": "docs/harness/devin/session-history.md",
+        "sha256": "f50cb9497740095024d568f0a33d565849258046467d8c53ff82692e9e733e61"
       },
       {
         "path": "docs/harness/devin/subagents.md",
