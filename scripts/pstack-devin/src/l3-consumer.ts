@@ -21,9 +21,10 @@ import { ToolMissingError } from "./l3-dist.js";
  *  once via `mise which apm` from the repo root and invoked directly
  *  (the same pattern docs/verification-apm-0.33.0.md records).
  *
- *  Known caveat: on Windows the vendored `apm_modules/_local/<name>/`
- *  path plus deep `devin-plugin/` skill paths can exceed MAX_PATH on
- *  consumers without long-path support — recorded in `#212`. */
+ *  On Windows the probe first tries a short scratch directory at the root
+ *  of the repository drive because the vendored `apm_modules/_local/<name>/`
+ *  path plus deep `devin-plugin/` skill paths can exceed MAX_PATH from the
+ *  default user temp directory on consumers without long-path support. */
 
 const REPO_GIT_URL = "https://github.com/scarecrow173/apm-packages.git";
 const INSTALL_TIMEOUT_MS = 300_000;
@@ -89,9 +90,10 @@ export function resolveApm(root: string): string {
 }
 
 /** Scratch consumer manifest. Default is a `path:` dependency on the
- *  working tree — offline, exercising what `apm install` deploys for a
- *  local consumer. `--ref` switches to the `git:`+`ref:` form — a real
- *  remote install (network) against the published repository. */
+ *  working tree, exercising what `apm install` deploys for a local consumer.
+ *  `--ref` switches to the `git:`+`ref:` form against the published
+ *  repository. Both forms resolve the package's external skill dependencies
+ *  from the network at the current pin. */
 export function consumerManifest(
   pkgRoot: string,
   opts: { ref?: string } = {},
@@ -115,6 +117,84 @@ export function consumerManifest(
     ...dep,
     "",
   ].join("\n");
+}
+
+export interface PathRedaction {
+  token: string;
+  path: string;
+}
+
+const REGEXP_SPECIALS = new Set([
+  "^", "$", ".", "|", "?", "*", "+", "(", ")", "[", "]", "{", "}",
+]);
+const BACKSLASH = String.fromCharCode(92);
+REGEXP_SPECIALS.add(BACKSLASH);
+
+function escapeRegExp(s: string): string {
+  let out = "";
+  for (const ch of s) out += REGEXP_SPECIALS.has(ch) ? BACKSLASH + ch : ch;
+  return out;
+}
+
+/** Replace absolute local paths with stable tokens before probe output is
+ *  committed to evidence. Windows output alternates between drive slash
+ *  directions and sometimes doubles backslashes inside diagnostics, so each
+ *  path contributes those spellings; longest first prevents a parent path
+ *  from hiding a more specific token. */
+export function redactPathText(
+  text: string,
+  redactions: PathRedaction[],
+): string {
+  let out = text;
+  const entries: { token: string; variant: string }[] = [];
+  for (const { token, path: raw } of redactions) {
+    if (raw === "") continue;
+    const resolved = path.resolve(raw);
+    const forward = resolved.split(BACKSLASH).join("/");
+    const windows = forward.split("/").join(BACKSLASH);
+    const escaped = windows.split(BACKSLASH).join(BACKSLASH + BACKSLASH);
+    for (const variant of [resolved, forward, windows, escaped]) {
+      entries.push({ token, variant });
+    }
+  }
+  entries.sort((a, b) => b.variant.length - a.variant.length);
+  const seen = new Set<string>();
+  for (const { token, variant } of entries) {
+    const key = token + String.fromCharCode(31) + variant;
+    if (variant === "" || seen.has(key)) continue;
+    seen.add(key);
+    out = out.replace(
+      new RegExp(escapeRegExp(variant), process.platform === "win32" ? "gi" : "g"),
+      token,
+    );
+  }
+  return out;
+}
+
+/** Scratch base candidates, in preference order. A drive-root staging area
+ *  keeps Windows paths short enough for the vendored tree; the user temp dir
+ *  remains the fallback when the drive root is not writable. */
+export function scratchBases(
+  root: string,
+  platform: string = process.platform,
+  tempDir: string = os.tmpdir(),
+): string[] {
+  if (platform !== "win32") return [tempDir];
+  return [path.join(path.parse(root).root, "pstack-tmp"), tempDir];
+}
+
+/** Create a scratch consumer directory, preferring the shortest viable
+ *  Windows base. The caller owns the created directory. */
+export function makeScratchDir(root: string): string {
+  for (const base of scratchBases(root)) {
+    try {
+      fs.mkdirSync(base, { recursive: true });
+      return fs.mkdtempSync(path.join(base, "pstack-consumer-"));
+    } catch {
+      /* try the next base */
+    }
+  }
+  throw new Error("could not create a scratch consumer directory");
 }
 
 /** Recursive rel-path list (forward slashes, sorted). */
@@ -143,7 +223,8 @@ export function probeConsumer(
   pkgRoot: string,
   opts: { ref?: string; scratch?: string } = {},
 ): ConsumerResult & { output: string } {
-  const scratch = opts.scratch ?? fs.mkdtempSync(path.join(os.tmpdir(), "pstack-consumer-"));
+  const scratch = opts.scratch ?? makeScratchDir(pkgRoot);
+  fs.mkdirSync(scratch, { recursive: true });
   fs.writeFileSync(path.join(scratch, "apm.yml"), consumerManifest(pkgRoot, opts));
   const r = spawnSync(apmExe, ["install"], {
     cwd: scratch,
@@ -170,25 +251,29 @@ export function probeConsumer(
  *  verbatim command tail so a maintainer can diff behavior across runs. */
 export function evidenceSection(
   r: ConsumerResult & { output: string },
-  apmExe: string,
+  redactions: PathRedaction[] = [],
 ): string {
-  const tail = r.output
-    .trim()
-    .split(/\r?\n/)
-    .slice(-MAX_OUTPUT_LINES)
-    .join("\n");
+  const tail = redactPathText(
+    r.output
+      .trim()
+      .split(/\r?\n/)
+      .slice(-MAX_OUTPUT_LINES)
+      .map((line) => line.trimEnd())
+      .join("\n"),
+    redactions,
+  );
   // Local date — the doc's own sections record local dates.
   const d = new Date();
   const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   return [
-    `## Consumer probe — ${date} (${r.source} source)`,
+    `## Consumer probe — ${date} (${r.source} source, exit ${r.exitCode})`,
     "",
     `- platform: ${process.platform}`,
-    `- apm: \`${apmExe}\` (resolved via \`mise which apm\`)`,
+    `- apm: \`<mise-apm>\` (resolved via \`mise which apm\`)`,
     r.source === "path"
-      ? "- source: `path:` dependency on the working tree (offline)"
-      : `- source: \`git:\` ${REPO_GIT_URL} (network)`,
-    `- command: \`apm install\` in scratch \`${r.scratch}\``,
+      ? "- source: `path:` dependency on the working tree"
+      : `- source: \`git:\` <${REPO_GIT_URL}> (network)`,
+    `- command: \`apm install\` in scratch \`<scratch>\``,
     `- exit: ${r.exitCode}`,
     `- lockfile written: ${r.lockfile ? "yes" : "no"}`,
     `- vendored under \`apm_modules/\`: ${r.vendored} files`,
@@ -198,7 +283,7 @@ export function evidenceSection(
     ...(r.deployed.length > 0 ? r.deployed : ["(none)"]),
     "```",
     "",
-    "Output (verbatim tail):",
+    "Output (redacted tail):",
     "",
     "```text",
     tail === "" ? "(no output)" : tail,
@@ -209,14 +294,19 @@ export function evidenceSection(
 
 export function runConsumer(argv: string[]): void {
   let ref: string | undefined;
+  let scratch: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--ref" && i + 1 < argv.length) {
       ref = argv[++i];
     } else if (a.startsWith("--ref=")) {
       ref = a.slice("--ref=".length);
+    } else if (a === "--scratch" && i + 1 < argv.length) {
+      scratch = argv[++i];
+    } else if (a.startsWith("--scratch=")) {
+      scratch = a.slice("--scratch=".length);
     } else {
-      throw new Error(`unknown argument: ${a} (usage: [--ref <sha>])`);
+      throw new Error(`unknown argument: ${a} (usage: [--ref <sha>] [--scratch <dir>])`);
     }
   }
   const pkgRoot = path.join(repoRoot, PKG_REL);
@@ -224,10 +314,17 @@ export function runConsumer(argv: string[]): void {
     throw new Error(`${PKG_REL} does not exist`);
   }
   const apmExe = resolveApm(repoRoot);
-  const r = probeConsumer(apmExe, pkgRoot, { ref });
+  const r = probeConsumer(apmExe, pkgRoot, { ref, scratch });
+  const redactions: PathRedaction[] = [
+    { token: "<scratch>", path: r.scratch },
+    { token: "<package>", path: pkgRoot },
+    { token: "<worktree>", path: repoRoot },
+    { token: "<mise-apm>", path: apmExe },
+    { token: "<home>", path: os.homedir() },
+  ];
 
   const evidence = path.join(repoRoot, EVIDENCE_REL);
-  fs.appendFileSync(evidence, `\n${evidenceSection(r, apmExe)}`);
+  fs.appendFileSync(evidence, `\n${evidenceSection(r, redactions)}`);
 
   console.log(
     `consumer probe: source=${r.source}, exit=${r.exitCode}, ` +

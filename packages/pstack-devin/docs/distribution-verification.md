@@ -390,12 +390,12 @@ The repo root consumer shows the same shape in `apm.lock.yaml`
 
 Current-pin boundary: that scratch-consumer evidence predates the external
 `deslop`, `control-cli`, and `control-ui` dependency declarations and the
-current tree size. A 2026-12-09 path-source probe on Windows failed before
-install with WinError 206 because the vendored path exceeded `MAX_PATH`; it
-deployed no files (`l3-verification.md`). Package-local `apm install --frozen`
-did deploy the declared external skills in the package development context,
-but that is not consumer-install evidence. Treat consumer install on this
-Windows environment as blocked until a fresh probe succeeds.
+current tree size. Fresh 2026-12-09 probes now provide current evidence: both
+the path-source probe and the git-source probe exited 0, wrote lockfiles, and
+deployed six files covering `setup-pstack-devin` plus the three external
+skills (`l3-verification.md`). Those passes used a short scratch root. A
+consumer project nested under a long Windows path can still hit `MAX_PATH`;
+do not generalize the pass to that environment.
 
 > **`apm install` ≠ `devin plugins install`.** `apm install` deploys
 > only this package's `.apm/` primitives — today that is the single
@@ -492,9 +492,9 @@ contains the byte-pinned upstream tree plus overlay additions recorded in
 `provenance.json`; no same-name `control-cli` or `control-ui` skill is added
 to the plugin. APM is the only route that declares the external `deslop`,
 `control-cli`, and `control-ui` skills as transitive `claude_skill`
-dependencies. Package-local deployment was observed, but the current Windows
-scratch-consumer probe is blocked by `MAX_PATH` and must not be cited as a
-successful consumer install.
+dependencies. Fresh 2026-12-09 path-source and git-source consumer probes
+exited 0 and deployed those skills with `setup-pstack-devin`; the result is
+bounded to consumer roots short enough to stay below Windows `MAX_PATH`.
 
 The install/remove procedure in §§3–4 remains the supported procedure, but
 its verbatim output is historical evidence for the recorded environment. It

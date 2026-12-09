@@ -27,18 +27,18 @@ CRLF breaks mid-path at ~80 columns even when piped; the absolute prefix
 is worktree-specific):
 
 ```text
-[i] Would write plugin manifest to G:\repositry\apm-packages\.worktrees\pstack-devin-216\packages\pstack-devin\.github\plugin\plugin.json
-[i] Would write plugin manifest to G:\repositry\apm-packages\.worktrees\pstack-devin-216\packages\pstack-devin\.claude-plugin\plugin.json
+[i] Would write plugin manifest to <worktree>\.github\plugin\plugin.json
+[i] Would write plugin manifest to <worktree>\.claude-plugin\plugin.json
 ```
 
 Raw bytes as apm emits them (`cat -A`):
 
 ```text
 [i] Would write plugin manifest to ^M$
-G:\repositry\apm-packages\.worktrees\pstack-devin-216\packages\pstack-devin\.gi^M$
+<worktree>\.gi^M$
 thub\plugin\plugin.json^M$
 [i] Would write plugin manifest to ^M$
-G:\repositry\apm-packages\.worktrees\pstack-devin-216\packages\pstack-devin\.cl^M$
+<worktree>\.cl^M$
 aude-plugin\plugin.json^M$
 ```
 
@@ -104,7 +104,7 @@ Manual, never part of `verify:l3`/`verify` — the probe spawns the real
 the `--ref` git form):
 
 ```bash
-# path: source — offline; installs the working tree into a scratch consumer
+# path: source — installs the working tree into a scratch consumer
 mise exec -- pnpm --dir scripts/pstack-devin run probe:consumer
 
 # git: source — network; installs `packages/pstack-devin` at a ref
@@ -116,10 +116,12 @@ resolve repo tools there; the script resolves the pinned binary once via
 `mise which apm` and invokes it directly (same pattern as
 `verification-apm-0.33.0.md`).
 
-Known caveat (`#212`): on Windows the vendored
+Windows caveat (`#212`): the vendored
 `apm_modules/_local/<name>/devin-plugin/...` paths can exceed `MAX_PATH`
-on consumers without long-path support — a consumer-side platform
-limitation, not a package defect.
+on consumers without long-path support. The probe therefore prefers a short
+scratch root on the repository drive. A consumer project nested under a long
+path can still hit the same platform limit; that limit is environmental, not a
+package defect.
 
 Each run appends a dated section below.
 
@@ -127,7 +129,7 @@ Each run appends a dated section below.
 
 - platform: win32
 - apm: `<mise-apm>` (resolved via `mise which apm`)
-- source: `path:` dependency on the working tree (offline)
+- source: `path:` dependency on the working tree
 - command: `apm install` in scratch `<scratch>`
 - exit: 0
 - lockfile written: yes
@@ -145,10 +147,10 @@ Output (verbatim tail):
 ```text
 [>] Installing dependencies from apm.yml...
 [>] Resolving
-G:/repositry/apm-packages/.worktrees/pstack-devin-216/packages/pstack-devin...
+<worktree>...
 [i] Targets: codex  (source: apm.yml)
   [+]
-G:/repositry/apm-packages/.worktrees/pstack-devin-216/packages/pstack-devin
+<worktree>
 (local)
   |-- 1 skill(s) integrated -> .agents/skills/
 [i] Added apm_modules/ to .gitignore
@@ -159,11 +161,11 @@ lockfile reconciliation.
 [*] Installed 1 APM dependency in 1.6s.
 ```
 
-## Consumer probe — 2026-12-09 (path source)
+## Consumer probe — 2026-12-09 (path source, exit 1)
 
 - platform: win32
 - apm: `<mise-apm>` (resolved via `mise which apm`)
-- source: `path:` dependency on the working tree (offline)
+- source: `path:` dependency on the working tree
 - command: `apm install` in scratch `<scratch>`
 - exit: 1
 - lockfile written: no
@@ -192,4 +194,108 @@ dules\\cursor\\plugins\\harness\\pstack\\claude-code\\skills\\create-verificati
 on-skill\\references\\feature-map-example'
 [x] Installation failed with 1 error(s) in 0.2s. No install transaction changes
 were committed.
+```
+
+## Consumer probe — 2026-12-09 (path source, exit 0)
+
+- platform: win32
+- apm: `<mise-apm>` (resolved via `mise which apm`)
+- source: `path:` dependency on the working tree
+- command: `apm install` in scratch `<scratch>`
+- exit: 0
+- lockfile written: yes
+- vendored under `apm_modules/`: 1346 files
+- deployed primitives (outside `apm_modules/`):
+
+```text
+.agents/skills/control-cli/SKILL.md
+.agents/skills/control-ui/SKILL.md
+.agents/skills/deslop/SKILL.md
+.agents/skills/setup-pstack-devin/SKILL.md
+.agents/skills/setup-pstack-devin/scripts/roles.json
+.agents/skills/setup-pstack-devin/scripts/setup.mjs
+```
+
+Output (redacted tail):
+
+```text
+[>] Installing dependencies from apm.yml...
+[>] Resolving <package>...
+[>] Resolving plugins-control-ui...
+[>] Resolving plugins-deslop...
+[>] Resolving plugins-control-cli...
+[i] Targets: codex  (source: apm.yml)
+  [+] <package> (local)
+  [+]
+github.com/cursor/plugins/cursor-team-kit/skills/control-cli#ecaecf2a4bcdf75d2e
+0ebfcd3a20dcdbcb2320a8 #ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8 @ecaecf2a
+  [+]
+github.com/cursor/plugins/cursor-team-kit/skills/control-ui#ecaecf2a4bcdf75d2e0
+ebfcd3a20dcdbcb2320a8 #ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8 @ecaecf2a
+  [+]
+github.com/cursor/plugins/cursor-team-kit/skills/deslop#ecaecf2a4bcdf75d2e0ebfc
+d3a20dcdbcb2320a8 #ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8 @ecaecf2a
+  |-- 1 skill(s) integrated -> .agents/skills/
+  |-- Skill integrated -> .agents/skills/
+  |-- Skill integrated -> .agents/skills/
+  |-- Skill integrated -> .agents/skills/
+[i] Added apm_modules/ to .gitignore
+  [i] Skipped inactive experimental resolver for target 'copilot-cowork' during
+lockfile reconciliation.
+  [i] Skipped inactive experimental resolver for target 'copilot-app' during
+lockfile reconciliation.
+[*] Installed 4 APM dependencies in 2.3s.
+```
+
+## Consumer probe — 2026-12-09 (git source, exit 0)
+
+- platform: win32
+- apm: `<mise-apm>` (resolved via `mise which apm`)
+- source: `git:` <https://github.com/scarecrow173/apm-packages.git> (network)
+- command: `apm install` in scratch `<scratch>`
+- exit: 0
+- lockfile written: yes
+- vendored under `apm_modules/`: 696 files
+- deployed primitives (outside `apm_modules/`):
+
+```text
+.agents/skills/control-cli/SKILL.md
+.agents/skills/control-ui/SKILL.md
+.agents/skills/deslop/SKILL.md
+.agents/skills/setup-pstack-devin/SKILL.md
+.agents/skills/setup-pstack-devin/scripts/roles.json
+.agents/skills/setup-pstack-devin/scripts/setup.mjs
+```
+
+Output (redacted tail):
+
+```text
+[>] Installing dependencies from apm.yml...
+[>] Resolving apm-packages-pstack-devin...
+[>] Resolving plugins-deslop...
+[>] Resolving plugins-control-ui...
+[>] Resolving plugins-control-cli...
+[i] Targets: codex  (source: apm.yml)
+  [+]
+github.com/scarecrow173/apm-packages/packages/pstack-devin#7e381755e07e41107e78
+ed6194ba338ea2df876c #7e381755e07e41107e78ed6194ba338ea2df876c @7e381755
+  [+]
+github.com/cursor/plugins/cursor-team-kit/skills/control-cli#ecaecf2a4bcdf75d2e
+0ebfcd3a20dcdbcb2320a8 #ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8 @ecaecf2a
+  [+]
+github.com/cursor/plugins/cursor-team-kit/skills/control-ui#ecaecf2a4bcdf75d2e0
+ebfcd3a20dcdbcb2320a8 #ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8 @ecaecf2a
+  [+]
+github.com/cursor/plugins/cursor-team-kit/skills/deslop#ecaecf2a4bcdf75d2e0ebfc
+d3a20dcdbcb2320a8 #ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8 @ecaecf2a
+  |-- 1 skill(s) integrated -> .agents/skills/
+  |-- Skill integrated -> .agents/skills/
+  |-- Skill integrated -> .agents/skills/
+  |-- Skill integrated -> .agents/skills/
+[i] Added apm_modules/ to .gitignore
+  [i] Skipped inactive experimental resolver for target 'copilot-cowork' during
+lockfile reconciliation.
+  [i] Skipped inactive experimental resolver for target 'copilot-app' during
+lockfile reconciliation.
+[*] Installed 4 APM dependencies in 1.3s.
 ```
