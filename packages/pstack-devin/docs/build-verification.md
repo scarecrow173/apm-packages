@@ -1,5 +1,15 @@
 # Build verification log — generated `devin-plugin/` (issues `#213`/`#214`)
 
+## Host-qualified control lane fallback overlay (2026-12-09)
+
+This change updates the control-cli/control-ui adapter contract and vocabulary so UI and interactive terminal verification prefer usable Orca host lanes, fall back to Devin/native or existing WSL lanes, and otherwise report unsupported or unverified. It also refreshes the runtime matrix and local probe evidence. The upstream pin did not move. The regenerated tree remains 644 files at upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231`.
+
+Validation passed:
+
+- `pnpm --dir scripts/pstack-devin run build`: PASS, 644 files, upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231`.
+- `PSTACK_DEVIN_CHECK_PRECOMMIT=1 pnpm --dir scripts/pstack-devin run verify`: PASS. Pre-commit-mode `check-generated` PASS with the same 644 files and tree; safety scan 0 findings; compat audit 641 files, 841 findings, 0 unknowns; link check 0 broken and 0 unresolved; role registry 0 unknown and 0 dead; L3 and marketplace checks passed; 237/237 tests passed.
+- Real host-qualified probes passed for the Orca embedded browser, Orca terminal, and existing WSL tmux fallback. Evidence and boundaries are recorded in `docs/local-control-ui-verification.md` and `docs/local-control-cli-verification.md`; these passes are not pure Devin browser or native Windows PTY evidence.
+
 ## Eager upstream blob prefetch (2026-12-09)
 
 Issue `#292` changes maintainer build tooling only. It does not change

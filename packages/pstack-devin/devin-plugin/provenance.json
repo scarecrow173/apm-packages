@@ -24,15 +24,15 @@
       },
       {
         "path": "docs/harness/devin.md",
-        "sha256": "6b60b92f6324bc4b4b321e476f6ee679a1a15bd4760a64ccc8081c3534b005e7"
+        "sha256": "663d38d4bd59af0c607f968806b03e548cbe7ad8add967dffc5b3d2528a66213"
       },
       {
         "path": "docs/harness/devin/control-cli.md",
-        "sha256": "55810e2459d6ab10480ac5c1e435adc8955b1d416be432204407136b96b8a596"
+        "sha256": "b90728c17a4d12eb58e665049e776d8e705d96ca0e6d354f109972182979ff22"
       },
       {
         "path": "docs/harness/devin/control-ui.md",
-        "sha256": "6962255db169b568a172822172f60622852dd104c27f2d3f173ffefa68a43d6d"
+        "sha256": "ba3075d366b001a4ccb557f7689b4251dc69d0882c168a1a345b2cd6b9ac9d77"
       },
       {
         "path": "docs/harness/devin/session-history.md",

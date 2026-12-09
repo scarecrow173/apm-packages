@@ -170,13 +170,23 @@ git-source probes on 2026-12-09 deployed `deslop`, `control-cli`, and
 (`l3-verification.md`).
 
 **Revised for `control-ui` (2026-12-08, `#279`).** The generic
-`control-ui` fallback is now the Devin Local lane contract in
-`docs/harness/devin/control-ui.md`: probe `browser_tab` in the current
-parent or subagent, use existing repo browser automation when the repo
-already has it, and otherwise report the UI verification unverified. A
-`computer-use` GUI skill is not a `browser_tab` substitute because it does
-not provide accessibility-tree or DOM evidence by itself. This revision
-changes no dependency, upstream pin, or skill packaging decision.
+`control-ui` fallback is the Devin Local lane contract in
+`docs/harness/devin/control-ui.md`. A `computer-use` GUI skill is not a
+`browser_tab` substitute because it does not provide accessibility-tree or
+DOM evidence by itself.
+
+**Revised for host-qualified control lanes (2026-12-09).** Both control
+contracts now prefer Orca when the current host exposes a usable Orca CLI:
+the Orca embedded browser for UI and Orca terminal for interactive CLI/TUI.
+Without Orca, UI falls back to live Devin Desktop `browser_tab` and then to
+existing repo browser automation; Windows TTY falls back to native
+`tty: true` where accepted and then to existing WSL tmux. If no lane can
+complete a real create/read/act/read cycle, the result is unsupported or
+unverified rather than PASS. Orca and WSL evidence is host-qualified and
+must not be relabeled as pure Devin capability. Recorded probes passed in
+both Orca lanes and the WSL tmux fallback; native Windows `tty: true` remains
+unsupported in the recorded session. This revision changes no dependency,
+upstream pin, or skill packaging decision.
 
 ## 4. `pstack` plugin-name collision
 

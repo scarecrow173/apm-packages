@@ -1,8 +1,37 @@
 # Local control-cli verification evidence
 
-Evidence for issue `#278`. Paths are relative to the isolated worktree and user-specific temp paths are omitted. The fixture output contains no secrets.
+Evidence for issue `#278` and the 2026-12-09 Orca/WSL follow-up. Paths are relative to the isolated worktree and user-specific temp paths are omitted. The fixture output contains no secrets.
 
-## Environment
+Current verdict: non-interactive CLI verification is **PASS**; interactive TUI verification is **PASS in the host-qualified Orca terminal lane** and **PASS in the host-qualified WSL tmux fallback lane**. Native Windows Devin `tty: true` remains unsupported in the recorded session. Neither host-qualified lane is a pure Devin PTY pass.
+
+## Current Orca terminal lane evidence — 2026-12-09
+
+Environment: Windows `win32 x64`, Orca app `1.4.295`, Devin CLI `devin 3000.16.16 (37875ab7ce1e)`, Node `v24.22.1`, Orca-hosted Devin Local session in the repository worktree.
+
+| Probe | Evidence | Result |
+| --- | --- | --- |
+| Orca lane discovery | `ORCA_CLI_COMMAND` pointed at the installed Orca executable. `orca status --json` returned a connected runtime with `appVersion` `1.4.295`. Initial `orca terminal list --json` returned no terminals. | Orca terminal lane available for an agent-owned terminal. |
+| Terminal creation | `orca terminal create --title pstack-tui-probe --shell cmd.exe --command "mise exec -- node scripts/pstack-devin/tests/fixtures/local-control-cli/tui-fixture.mjs" --json` returned a live terminal handle on host platform `win32`. | PASS. |
+| Initial screen | `orca terminal read --screen --json` showed `fixture-ready count=0` and `keys: <UP> increments, q quits`. | PASS. |
+| Control-byte input | A literal `$'\x1b[A'` attempt wrote 7 bytes and did not change state, so it was rejected as evidence. Sending the actual three bytes `ESC [ A`, produced with `printf '\033[A'`, reported `bytesWritten: 3`; the next screen contained `count=1`. | PASS after using exact bytes. |
+| Normal quit | Sending `q` reported `bytesWritten: 1`. A following screen contained `fixture-exit reason=quit count=1` and then the cmd shell prompt. | PASS for the fixture's normal quit path. |
+| Terminal lifetime | `orca terminal wait --for exit` timed out because `terminal create --command` had typed the fixture command into cmd.exe and the shell remained open after the fixture exited. | Not a fixture failure; shell lifetime is not command lifetime in this create mode. |
+| Cleanup | `orca terminal close --terminal <handle> --json` returned `ptyKilled: true`. | PASS; only the agent-created terminal was closed. |
+
+## Current WSL tmux fallback evidence — 2026-12-09
+
+Environment: Ubuntu 24.04.4 LTS inside WSL, tmux `3.4`, Windows Node `v24.22.1` executed through WSL interop.
+
+| Probe | Evidence | Result |
+| --- | --- | --- |
+| Environment discovery | `wsl.exe -e bash -lc 'tmux -V; . /etc/os-release; ...'` reported tmux `3.4` and Ubuntu `24.04.4 LTS`. | Existing WSL tmux lane available; nothing was installed. |
+| Linux-shaped path negative control | Passing `/mnt/g/.../tui-fixture.mjs` to Windows Node made it resolve `G:\mnt\g\...` and exit with `MODULE_NOT_FOUND`. | Path-boundary evidence; not counted as a TUI failure. |
+| Windows interop startup | A tmux session started Windows Node with the Windows-shaped path `G:/repositry/apm-packages/scripts/pstack-devin/tests/fixtures/local-control-cli/tui-fixture.mjs`. Initial `capture-pane` showed `fixture-ready count=0` and `keys: <UP> increments, q quits`. | PASS. |
+| Key input | `wsl.exe tmux send-keys -t pstack-wsl-probe Up` produced `count=1` in the next capture. | PASS. |
+| Normal quit | `wsl.exe tmux send-keys -t pstack-wsl-probe q` ended the tmux session. A wrapped probe kept the pane alive long enough to capture `fixture-exit reason=quit count=1`. | PASS. |
+| Cleanup | Probe tmux sessions were removed when still present. | PASS; no pre-existing user tmux session was touched. |
+
+## Historical environment
 
 Measured in the live Devin Local session used for the change:
 
@@ -191,8 +220,10 @@ No pre-existing user process was killed.
 | --- | --- | --- |
 | CLI help, success, missing args, invalid input, intentional non-zero exit | PASS | Non-interactive probes above include stdout, stderr, and fixture exit codes. |
 | Non-TTY background output collection | PASS | `pipeprobe278` and `outprobe` results above. |
-| Windows TTY initial screen, input, state transition, normal exit in one `shell_id` | NOT VERIFIED / NOT SUPPORTED in this session | `tty: true` was rejected before launch. |
+| Orca terminal initial screen, control-byte input, state transition, normal fixture exit | PASS (host-qualified) | 2026-12-09 Orca terminal probe above. |
+| WSL tmux initial screen, key input, state transition, normal fixture exit | PASS (host-qualified fallback) | 2026-12-09 WSL tmux probe above. |
+| Native Windows Devin TTY initial screen, input, state transition, normal exit in one `shell_id` | NOT SUPPORTED in the recorded session | `tty: true` was rejected before launch. |
 | `write_to_process` as a non-TTY fallback | FAIL | Both `bytes_input` and `text_input` returned the recorded write failure. |
-| Devin Desktop | NOT VERIFIED | This probe ran in a Devin CLI local session; no Desktop session was available to this worker. |
+| Devin Desktop terminal capability | NOT VERIFIED / NOT APPLICABLE | Devin Desktop does not expose an ACP terminal surface to the agent; this is not a substitute lane. |
 
-Contract interpretation chosen: the Devin adapter may describe the schema-supported TTY flow for platforms where `tty: true` is accepted, but Windows evidence must not mark that flow passed until a real session launches it and drives the same `shell_id` to normal exit.
+Contract interpretation chosen: the adapter prefers Orca terminal when Orca is usable, keeps the schema-supported native TTY flow for platforms where `tty: true` is accepted, uses existing WSL tmux as a Windows host-qualified fallback when native TTY is unsupported, and reports interactive verification unsupported when no lane can complete the create/read/send/read cycle. Host-qualified passes must not be relabeled as pure Devin PTY support.
