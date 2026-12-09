@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
-import { fetchAtCommit, listTree, treeSha, catFileBlobs, prefetchBlobs } from "../src/gittools.js";
+import { fetchAtCommit, listTree, treeSha, catFileBlobs } from "../src/gittools.js";
 import { scanTree } from "../src/inventory.js";
 import { makeFixtureRepo, tmpdir, git } from "./helpers.js";
 
@@ -83,7 +83,7 @@ test("listTree surfaces non-blob modes for the scanner to reject", () => {
   assert.throws(() => scanTree(entries), /evil-link/);
 });
 
-test("prefetchBlobs makes filtered-clone blobs available without lazy fetch", () => {
+test("catFileBlobs prefetches filtered-clone blobs without lazy fetch", async () => {
   const NL = String.fromCharCode(10);
   const files = Array.from({ length: 105 }, (_, i) => ({
     path: `f/${String(i).padStart(3, "0")}.txt`,
@@ -100,7 +100,7 @@ test("prefetchBlobs makes filtered-clone blobs available without lazy fetch", ()
     { stdio: ["ignore", "pipe", "pipe"] },
   );
   assert.throws(catFile);
-  prefetchBlobs(repoDir, inv.entries);
+  await catFileBlobs(repoDir, inv.entries, tmpdir());
   assert.doesNotThrow(catFile);
   const batch = execFileSync(
     "git",

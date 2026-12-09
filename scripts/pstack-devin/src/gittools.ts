@@ -99,13 +99,11 @@ export function prefetchBlobs(repoDir: string, entries: TreeEntry[]): void {
   }
 }
 
-/** Stream every entry's blob payload out of `repoDir` through ONE
- *  `git cat-file --batch` process and write each verbatim to
- *  `<outDir>/<entry.path>`. Rejects when git reports a missing object, a
+/** Materialize every entry's blob payload under `<outDir>/<entry.path>`.
+ *  Missing blobs are prefetched in batches before one `cat-file --batch`
+ *  process streams them. Rejects when git reports a missing object, a
  *  non-blob object, or a desynchronized stream — always naming the entry
- *  path. Call `prefetchBlobs` first when materializing a filtered clone;
- *  otherwise missing blobs are faulted through the promisor remote one at a
- *  time. */
+ *  path. */
 export function catFileBlobs(
   repoDir: string,
   entries: TreeEntry[],
@@ -116,6 +114,7 @@ export function catFileBlobs(
       resolve();
       return;
     }
+    prefetchBlobs(repoDir, entries);
     const child = spawn(
       "git",
       ["-C", repoDir, "cat-file", "--batch"],

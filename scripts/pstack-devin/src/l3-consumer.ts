@@ -183,15 +183,12 @@ export function scratchBases(
   return [path.join(path.parse(root).root, "pstack-tmp"), tempDir];
 }
 
-/** Create a scratch consumer directory, preferring the shortest viable
- *  Windows base. The caller owns the created directory. */
 export function makeScratchDir(root: string): string {
   for (const base of scratchBases(root)) {
     try {
       fs.mkdirSync(base, { recursive: true });
       return fs.mkdtempSync(path.join(base, "pstack-consumer-"));
     } catch {
-      /* try the next base */
     }
   }
   throw new Error("could not create a scratch consumer directory");
@@ -247,8 +244,8 @@ export function probeConsumer(
   };
 }
 
-/** Evidence section appended to docs/l3-verification.md — dated, with the
- *  verbatim command tail so a maintainer can diff behavior across runs. */
+/** Evidence section appended to docs/l3-verification.md — dated, with a
+ *  bounded command tail so a maintainer can diff behavior across runs. */
 export function evidenceSection(
   r: ConsumerResult & { output: string },
   redactions: PathRedaction[] = [],

@@ -9,7 +9,6 @@ import {
   listTree,
   treeSha,
   catFileBlobs,
-  prefetchBlobs,
   workTreeRoot,
 } from "./gittools.js";
 import { scanTree } from "./inventory.js";
@@ -157,7 +156,6 @@ export async function buildPlugin(
         cfg.upstream.commit,
         cfg.upstream.path,
       );
-      prefetchBlobs(repoDir, inventory.entries);
       await catFileBlobs(repoDir, inventory.entries, staging);
       return { inv: inventory, sha: subtree };
     } finally {
