@@ -82,13 +82,16 @@ task whose in-agent state is costly to move. `agent_id` is an opaque instance
 identifier, never a profile name.
 
 CLI and UI verification depend on the tools exposed to the current session.
-Non-interactive `exec` output is verifiable. On Windows, interactive `tty: true`
-was rejected in the recorded probe and `write_to_process` against a non-TTY
-process failed, so TUI operation remains unverified rather than passed. Browser
-verification follows `docs/harness/devin/control-ui.md`: probe `browser_tab`
-first, use existing repo automation only when already present, and otherwise
-report the UI claim unverified. Do not install a browser dependency as a hidden
-side effect.
+Non-interactive `exec` output is verifiable. Interactive verification first
+uses host-qualified Orca lanes when Orca is usable: the Orca embedded browser
+for UI and Orca terminal for TUI. Without Orca, browser verification falls
+back to Devin Desktop `browser_tab` when exposed and then to existing repo
+browser automation; Windows TUI verification falls back to native `tty: true`
+where accepted and then to existing WSL tmux. If no lane completes a real
+create/read/act/read cycle, report the claim unsupported or unverified. Native
+Windows Devin `tty: true` was rejected in the recorded probe, and host-qualified
+Orca/WSL passes must not be relabeled as pure Devin PTY support. Do not install
+a browser, terminal, WSL, or tmux dependency as a hidden side effect.
 
 The local history reader is `scripts/local-sessions.mjs`. It requires a Node
 version with `node:sqlite` (the recorded runtime used Node 24), opens the local

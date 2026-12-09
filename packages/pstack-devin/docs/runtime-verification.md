@@ -551,6 +551,7 @@ Matrix environment:
 | Models | print-mode probes `swe-2-flash-max`; interactive parent `SWE-2.1 High` |
 | Permissions | trusted worktree/fixture; no credential request, cross-workspace search, cloud run, scheduler, or paid unattended automation |
 | Desktop | installed binaries were observed in the control-ui probe, but no Desktop-hosted verification session was available |
+| Orca | Orca app `1.4.295` was live in the 2026-12-09 host-qualified control probes |
 
 The environment table is part of every matrix row below; the row table does not
 repeat it. `RT283-NONINTERF` is the aggregate inspection of the throwaway
@@ -568,15 +569,18 @@ suite; `RT283-L3` refers to the L3 portion of the final `verify` run.
 | CLI installation / skill activation | `devin plugins list/info` plus `/pstack:poteto-help` in print mode | Existing install is not mutated; slash invocation resolves through the installed plugin | `pstack v0.1.0` listed from the working-tree plugin source. `/pstack:poteto-help` exited 0 and its skill body appeared as the user message; no subagent was needed | PARTIAL | `RT283-POTETOHELP`; install/remove itself was not rerun because the machine already had the plugin installed |
 | Subagents | Foreground/background collection, independent output, same-session resume, profile behavior | Match `#277` contract | Recorded probes passed for foreground, background, independent output, and completed-worker resume. Cross-session resume, running-worker resume, max-nesting enforcement, exact model resolution, and Desktop hosting remain unverified | PARTIAL | `local-subagent-verification.md` |
 | Model setup | Fixture-backed `setup.mjs` parse/plan/apply, generated profile shape, rerun stability | Deterministic generator remains stable and refuses drift | Covered by the current test suite. A fresh interactive runtime re-probe of every generated model profile was not run in this matrix | PARTIAL | `RT283-SETUP-TESTS` |
-| Control CLI | Non-interactive stdout/stderr/exit and background output collection; Windows TTY probe | Non-interactive lanes pass; TTY must be observed, not inferred | Non-interactive lanes passed. `tty: true` was rejected as unsupported on Windows before launch. `write_to_process` to a non-TTY process failed | PARTIAL | `local-control-cli-verification.md` |
-| Control UI | Probe `browser_tab`, then existing repo browser automation | Real browser control or an explicit blocked verdict | `browser_tab` was absent from the live tool surface; no existing repo browser automation was present. HTTP/static fixture evidence was not counted as UI PASS | BLOCKED | `local-control-ui-verification.md` |
+| Control CLI | Non-interactive stdout/stderr/exit and background output collection; interactive terminal lane probe | Non-interactive lanes pass; interactive input and state transition must be observed, not inferred | Non-interactive lanes passed. Orca terminal completed create/screen/read, exact Up control bytes, `count=1`, normal fixture quit, and cleanup. Existing WSL tmux completed the same fixture transition as a fallback. Native Windows `tty: true` was rejected as unsupported before launch, and `write_to_process` to a non-TTY process failed | PASS (host-qualified); native Windows TTY unsupported | `local-control-cli-verification.md` |
+| Control UI | Probe Orca embedded browser, then `browser_tab`, then existing repo browser automation | Real browser control or an explicit blocked verdict | Orca embedded browser completed tab creation, accessibility snapshot, click, validation error, fill/submit, narrow viewport, screenshot, and cleanup against the local fixture. `browser_tab` remains unverified in this Orca-hosted session | PASS (host-qualified Orca lane) | `local-control-ui-verification.md` |
 | History reader | `probe`, `list`, `search`, `get`, `events`, `subagents` against synthetic and real Windows data | Read-only, workspace-scoped, bounded, redacted envelopes with explicit partial warnings | All commands exited 0 with empty stderr in the recorded smoke. Synthetic evidence was complete for the fixture paths. Real evidence was partial where timestamps, ambiguity, caps, or time evidence were missing. `events` returned zero live items in that smoke | PARTIAL | `local-history-schema.md`; `local-history-integration-verification.md` |
 | Skill integration | Connect recall/session-pickup/automate-me/reflect/eval/no-prose history uses to the reader | Adapter-only substitution, no upstream byte edits, no raw transcript export | Mapping landed. Recall/session-pickup/evidence probes are partially adaptable. Full eval adherence, reflect whole-transcript input, and no-prose zero-contamination audits remain unavailable without a sanitized full export | PARTIAL | `local-history-integration-verification.md`; `docs/harness/devin/session-history.md` |
 | APM consumer | Manifest, pack/compile shape, external skill visibility, no same-name control skill in the plugin | APM and plugin distribution boundaries stay distinct | Deterministic L3 passed. Fresh 2026-12-09 path-source and git-source scratch probes exited 0 and deployed six files: `setup-pstack-devin` plus external `deslop`, `control-cli`, and `control-ui`. The passes require a short consumer root path; long consumer roots can still hit Windows `MAX_PATH` | PASS | `RT283-L3`; `l3-verification.md` 2026-12-09 path/git probes |
 | Cloud / unattended automation | Static contract inspection only | Cursor cloud agents, `/loop`, and automations error or skip; no paid cloud/scheduler run | Contract rows remain explicit. No cloud or unattended scheduler execution was attempted | PASS (static contract) | `docs/harness/devin.md` |
 
-Required Windows caveat: control-ui is BLOCKED and Windows TTY operation is
-not verified. The APM consumer pass is bounded to a short consumer root path;
-long consumer roots can still hit `MAX_PATH`. The parent epic must not claim
-the blocked or unbounded surfaces as PASS. macOS and Linux remain unverified
-because no real evidence exists for them in this run.
+Required Windows caveat: control-ui and interactive TUI passes are
+host-qualified Orca/WSL evidence, not pure Devin browser or native Windows PTY
+support. Native Windows Devin `tty: true` remains unsupported in the recorded
+session, and Devin Desktop `browser_tab` remains unverified. The APM consumer
+pass is bounded to a short consumer root path; long consumer roots can still
+hit `MAX_PATH`. The parent epic must not claim the unsupported or unbounded
+surfaces as PASS. macOS and Linux remain unverified because no real evidence
+exists for them in this run.

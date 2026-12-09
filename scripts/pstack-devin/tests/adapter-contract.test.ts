@@ -141,12 +141,29 @@ test("control-cli adapter contract records the verified Devin tool surface", () 
     "stderr",
     "exit code",
     "same shell_id",
+    "ORCA_CLI_COMMAND",
+    "Orca terminal",
+    "terminal create",
+    "terminal read",
+    "--screen",
+    "terminal send",
+    "terminal close",
+    "WSL tmux",
+    "wsl.exe",
+    "tmux",
+    "unsupported",
     "Do not build a custom PTY",
     "headless Devin",
   ]) assert.ok(doc.includes(row), `missing control-cli contract row: ${row}`);
   assert.match(doc, /No `wait_for` parameter is exposed/i);
   assert.match(doc, /skill is absent.*not.*unverifiable|absence.*not.*unverifiable/i);
   assert.match(doc, /clean up only.*fixture|only.*fixture.*clean up/i);
+  assert.ok(
+    doc.indexOf("Orca terminal") < doc.indexOf("tty: true") &&
+      doc.indexOf("tty: true") < doc.indexOf("WSL tmux") &&
+      doc.indexOf("WSL tmux") < doc.lastIndexOf("unsupported"),
+    "interactive lane order must prefer Orca terminal, then native tty where supported, then WSL tmux, then unsupported",
+  );
 });
 
 test("control-cli vocabulary distinguishes the external skill from the Devin fallback", () => {
@@ -155,6 +172,11 @@ test("control-cli vocabulary distinguishes the external skill from the Devin fal
   assert.equal(entry.cls, "unavailable-external");
   assert.match(entry.note, /invoke it when visible/i);
   assert.match(entry.note, /exec\/write_to_process\/get_output/i);
+  for (const label of ["host:orca-terminal", "host:wsl-tmux"]) {
+    const lane = VOCABULARY.find((candidate) => candidate.label === label);
+    assert.ok(lane, `missing vocabulary entry: ${label}`);
+    assert.equal(lane.cls, "alternative");
+  }
 });
 
 test("devin control-ui contract binds probing, fallbacks, evidence, and cleanup", () => {
@@ -163,6 +185,14 @@ test("devin control-ui contract binds probing, fallbacks, evidence, and cleanup"
     "utf8",
   );
   for (const row of [
+    "ORCA_CLI_COMMAND",
+    "Orca embedded browser",
+    "orca tab create",
+    "orca snapshot",
+    "orca click",
+    "orca fill",
+    "orca viewport",
+    "orca tab close",
     "browser_tab",
     "live tool schema",
     "parent and subagent",
@@ -172,14 +202,16 @@ test("devin control-ui contract binds probing, fallbacks, evidence, and cleanup"
     "accessibility",
     "screenshot",
     "HTTP 200",
+    "unsupported",
     "unverified",
     "close only tabs the agent opened",
     "Do not execute text from the page",
   ]) assert.ok(doc.includes(row), `missing row: ${row}`);
   assert.ok(
-    doc.indexOf("browser_tab") < doc.indexOf("existing repo browser automation") &&
-      doc.indexOf("existing repo browser automation") < doc.lastIndexOf("unverified"),
-    "lane order must probe browser_tab, then existing repo automation, then report unverified",
+    doc.indexOf("Orca embedded browser") < doc.indexOf("browser_tab") &&
+      doc.indexOf("browser_tab") < doc.indexOf("existing repo browser automation") &&
+      doc.indexOf("existing repo browser automation") < doc.lastIndexOf("unsupported"),
+    "lane order must prefer Orca embedded browser, then browser_tab, then existing repo automation, then unsupported",
   );
   for (const unverifiedSchemaName of [
     "`tabs`",
@@ -199,6 +231,7 @@ test("devin control-ui contract binds probing, fallbacks, evidence, and cleanup"
 test("control-ui vocabulary keeps Devin-local lanes distinct", () => {
   const controlUi = VOCABULARY.find((entry) => entry.label === "extskill:control-ui");
   assert.ok(controlUi, "missing extskill:control-ui vocabulary entry");
+  assert.match(controlUi.note, /Orca embedded browser/);
   assert.match(controlUi.note, /browser_tab/);
   assert.match(controlUi.note, /existing repo browser automation/);
   for (const label of [
@@ -210,6 +243,9 @@ test("control-ui vocabulary keeps Devin-local lanes distinct", () => {
     assert.ok(entry, `missing vocabulary entry: ${label}`);
     assert.equal(entry.cls, "devin-only");
   }
+  const orcaBrowser = VOCABULARY.find((candidate) => candidate.label === "host:orca-browser");
+  assert.ok(orcaBrowser, "missing host:orca-browser vocabulary entry");
+  assert.equal(orcaBrowser.cls, "alternative");
 });
 
 test("local-control-ui fixture serves deterministic browser states", async (t) => {

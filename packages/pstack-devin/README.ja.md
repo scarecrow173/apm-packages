@@ -87,13 +87,17 @@ foreground サブエージェントは親へ直接結果を返し、background
 インスタンス識別子であり、プロファイル名ではありません。
 
 CLI/UI 検証は現在のセッションに公開されたツールへ依存します。
-非対話 `exec` の出力は検証可能です。Windows では、記録済みプローブで
-対話型 `tty: true` が拒否され、非 TTY プロセスへの `write_to_process` も
-失敗したため、TUI 操作は PASS ではなく未検証です。ブラウザ検証は
-`docs/harness/devin/control-ui.md` に従い、最初に `browser_tab` を確認し、
-既存のリポジトリ内自動化がある場合だけそれを使い、どちらも無ければ UI
-主張を未検証として報告します。隠れた副作用としてブラウザ依存を追加
-インストールしないでください。
+非対話 `exec` の出力は検証可能です。対話型検証では、Orca が利用できる
+環境なら最初に host-qualified な Orca lane を使います。UI では Orca
+embedded browser、TUI では Orca terminal です。Orca がない環境では、
+ブラウザ検証を Devin Desktop の `browser_tab`、既存のリポジトリ内
+ブラウザ自動化の順で試し、Windows の TUI 検証を利用可能な native
+`tty: true`、既存の WSL tmux の順で試します。いずれの lane でも
+create/read/act/read の一連の確認を完了できない場合は、unsupported または
+unverified として報告します。記録済みプローブでは native Windows Devin
+`tty: true` が拒否されました。Orca/WSL lane の PASS を pure Devin の PTY
+対応と読み替えてはいけません。ブラウザ、ターミナル、WSL、tmux の依存を
+隠れた副作用として追加インストールしないでください。
 
 ローカル履歴リーダーは `scripts/local-sessions.mjs` です。`node:sqlite` を
 持つ Node バージョン(記録済み実行環境は Node 24)が必要で、ローカル

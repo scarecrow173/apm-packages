@@ -1,79 +1,65 @@
 # Local control-ui verification — issue `#279`
 
-Maintainer-facing evidence for the Devin Local control-ui adapter contract. The verdict for real UI verification in this environment is **blocked/unverified**, not PASS.
+Maintainer-facing evidence for the Devin Local control-ui adapter contract. The current verdict for real UI verification is **PASS in the host-qualified Orca embedded browser lane**. This is not a pure Devin `browser_tab` pass: `browser_tab` remains unverified in the Orca-hosted CLI session used here.
 
-## Environment
+## Current Orca lane evidence — 2026-12-09
 
-- Probe date: 2026-12-08 UTC.
-- OS: Microsoft Windows `10.0.26300.9974`.
+Environment:
+
+- OS: Windows `win32 x64`.
 - Devin CLI: `devin 3000.16.16 (37875ab7ce1e)`.
 - Node: `v24.22.1`.
-- Worktree: `.worktrees/pstack-279` on branch `feature/issue-279-control-ui-adapter`.
-- Session context: Devin Local parent session with one delegate subagent. No Cloud session or `testing_agent` lane was used.
-
-## Live probes
+- Orca app: `1.4.295`.
+- Session context: Orca-hosted Devin Local session in the repository worktree.
+- Fixture: `scripts/pstack-devin/tests/fixtures/local-control-ui/serve.mjs`.
 
 | Probe | Evidence | Result |
 | --- | --- | --- |
-| Parent tool exposure | The parent-supplied environment observation for this run reported no `browser_tab` tool. It reported `computer-use` only as a GUI-control skill, plus shell and file tools. | `browser_tab` unavailable in the parent by parent-reported inventory. This is environment evidence, not a UI PASS. |
-| Subagent tool exposure | This delegate's exposed tool namespace contained shell, file, search, MCP, and subagent tools. It contained no `browser_tab` tool and no browser-control namespace. MCP server inventory returned only `mise` and `serena`. | `browser_tab` unavailable in the subagent. No parent/subagent difference was observed, but neither side had a positive control. |
-| Desktop installation | `%LOCALAPPDATA%\Programs\Devin\Devin.exe` exists. | Devin Desktop is installed, but this CLI delegate still had no `browser_tab` lane. Installation presence is not tool availability. |
-| Browser-control documentation | `https://docs.devin.ai/desktop/browser` was fetched. It says Devin Desktop 3.15 or later can let Local sessions drive Browser tabs, subject to the `BrowserTab(*)` permission rule. It describes capabilities such as listing tabs, navigation, accessibility inspection, screenshots, input, JavaScript, dialogs, and closing agent-opened tabs. | Documentation context only. It does not expose a live schema in this session, so the adapter does not hard-code schema action names. |
-| Repo browser harness search | `grep -RIn --exclude-dir=.git --exclude-dir=apm_modules --exclude-dir=.agents --exclude-dir=.claude --exclude-dir=node_modules --include='package.json' --include='pnpm-lock.yaml' --include='package-lock.json' --include='yarn.lock' -E 'playwright\|cypress\|puppeteer\|selenium\|electron' .` produced no matches. A file search for Playwright, Cypress, Puppeteer, and browser harness names produced no matches. The only e2e names were `scripts/doc-driven-dev/tests/e2e/...`, which are repository-fixture runner tests rather than browser automation. | No permissible existing repo browser automation lane exists in this worktree. |
-| External `control-ui` skill file | After `mise exec -- apm install` in `packages/pstack-devin`, `packages/pstack-devin/.agents/skills/control-ui/SKILL.md` existed with sha256 `410cae25bdb1e5d2323b126abc5047b0213be7fdb0195710213fa8de8a751871`. | The APM dependency file exists for new consumer sessions. This session started before that install and this delegate has no skill invocation surface for it, so it was not live-invoked. |
-| Fixture server smoke probe | `node scripts/pstack-devin/tests/fixtures/local-control-ui/serve.mjs --port 0` printed `fixture listening http://127.0.0.1:59975/`; `curl` returned `http_status=200`; the response contained `data-testid="save-button"`, `data-testid="name-input"`, `data-testid="error-message"`, and `data-testid="visual-state"`. The server was stopped. | HTTP and markup smoke evidence only. No browser drove the fixture, so this is not UI verification. |
+| Orca lane discovery | `ORCA_CLI_COMMAND` pointed at the installed Orca executable. `orca status --json` returned a connected runtime with `appVersion` `1.4.295`. Initial `orca tab list --json` returned no tabs. | Orca embedded browser lane available for an agent-owned tab. |
+| Fixture startup | The fixture server printed `fixture listening http://127.0.0.1:53275/`. | Local disposable fixture running. |
+| Agent-owned tab | `orca tab create --url http://127.0.0.1:53275/ --json` returned a new `browserPageId`. | PASS; no pre-existing user tab was used. |
+| Initial accessibility structure | `orca snapshot --page <id> --interactive` showed the fixture heading, `Save draft` button, `Name` textbox, and `Submit name` button. | PASS; targets were chosen from fresh accessibility structure. |
+| Button action | `orca click --element @e4` returned settled page effects containing `Saved` and `Visual state: saved`. | PASS; real click plus fresh post-action observation. |
+| Empty-input validation | `orca click --element @e7` with an empty name returned an alert containing `Name is required`. | PASS. |
+| Input and submit | `orca fill --element @e6 --value OrcaProbe` showed the textbox value; a following submit click returned `Hello, OrcaProbe`. | PASS. |
+| Narrow layout | `orca viewport --width 390 --height 844` was applied. Snapshot evidence contained `Narrow layout`; `orca eval` returned `innerWidth` 390, `document.body.dataset.layout` as `narrow`, and the media query as true. | PASS. |
+| Visual evidence | `orca screenshot` captured the final narrow-layout state. A sanitized copy is `scripts/pstack-devin/fixtures/evidence/20261209-orca-control-lanes/control-ui-orca-final.png` in the local gitignored evidence tree. | PASS for the fixture's visual-state claim. |
+| Cleanup | `orca tab close --page <id> --json` returned `closed: true`; only the agent-opened tab was closed. The fixture server was then stopped. | PASS. |
 
-## Blocked verification
+One `orca exec --command "read"` call returned `browser_error: Browser not launched` while snapshot and action commands were working. That call was not needed for the verdict and was not counted as a lane failure. A fixed `orca wait --text "Narrow layout"` immediately after the viewport change also timed out, but the following snapshot and eval did observe the narrow state; the verdict uses those direct observations, not the timed-out wait. The passing evidence came from snapshot, click, fill, viewport, eval, screenshot, and close operations.
 
-The required real UI sequence was not run:
+## Contract interpretations confirmed by the Orca probe
 
-1. Open the fixture in a `browser_tab` tab owned by the agent.
-2. Inspect the accessibility structure.
-3. Activate **Save draft** and observe `Saving` then `Saved` plus the visual state change.
-4. Submit an empty name and observe `Name is required`.
-5. Submit a nonempty name and observe the greeting.
-6. Capture visual evidence for a visual claim.
-7. Check the narrow layout state.
-8. Close only the agent-opened tab and stop only the fixture server.
+- The Orca lane is host-qualified evidence. It proves UI verification is possible in an Orca-hosted Devin Local session; it does not prove that pure Devin CLI exposes browser control.
+- `ORCA_CLI_COMMAND` is a discovery hint, not proof. The lane passed because create/snapshot/action/snapshot/close cycles succeeded.
+- A fresh post-action accessibility observation is UI evidence. Static HTML, HTTP 200, and fixture startup remain non-evidence for a UI PASS.
+- Orca snapshot refs are ephemeral and page-scoped. They must not be reused across navigation or tab switches.
+- `orca viewport` plus a fresh snapshot is valid narrow-layout evidence when the observed state changes.
+- `computer-use` remains non-substitutive for semantic accessibility or DOM evidence.
 
-The blocker is tool availability, not a failed assertion. `browser_tab` is absent in both observed agent contexts. No existing repo browser automation lane exists. The contract therefore marks UI verification unverified instead of treating the HTTP probe, code inspection, or fixture test as a PASS.
+## Historical blocked probe — 2026-12-08
 
-## Contract interpretations
+The original issue `#279` probe correctly produced **blocked/unverified** for the lanes it examined:
 
-- The live tool schema is authoritative when `browser_tab` exists. Documentation capability descriptions do not authorize schema action names in the adapter contract.
-- Parent and subagent availability are separate facts. A parent must not inherit a subagent probe result, and a subagent must not inherit a parent probe result.
-- `computer-use` is not a `browser_tab` substitute because it does not provide accessibility-tree or DOM evidence by itself.
-- Existing repo browser automation means automation already installed or committed for the project. It does not permit installing Playwright, a browser driver, or a browser dependency for this issue.
-- An APM-installed `control-ui` skill file is not proof that the current session can invoke the skill. Devin loads skills at session start.
-- `testing_agent` remains optional and was not required here.
+| Probe | Historical evidence | Historical result |
+| --- | --- | --- |
+| Parent tool exposure | The parent-reported inventory had no `browser_tab` tool. | `browser_tab` unavailable in the parent. |
+| Subagent tool exposure | The delegate had no `browser_tab` or browser-control namespace. | `browser_tab` unavailable in the subagent. |
+| Desktop installation | `%LOCALAPPDATA%\Programs\Devin\Devin.exe` existed. | Installation presence only; not tool availability. |
+| Browser-control documentation | Devin Desktop documentation described browser tab control for Desktop-hosted Local sessions. | Documentation context only; no live schema. |
+| Repo browser harness search | No existing Playwright, Cypress, Puppeteer, Selenium, Electron, or browser harness was found. | No permissible repo automation lane. |
+| Fixture smoke probe | HTTP 200 and expected markup were observed. | Smoke evidence only, not UI verification. |
+
+That probe did not run the required real UI sequence. Its blocked verdict remains valid for pure `browser_tab` and repo-automation lanes in that environment, but it is superseded for the current Orca-hosted lane by the 2026-12-09 PASS above.
 
 ## Deterministic verification
 
-These checks ran from the worktree root unless the command says otherwise:
-
-| Command | Result |
-| --- | --- |
-| `mise exec -- pnpm --dir scripts/pstack-devin exec tsx --test tests/adapter-contract.test.ts` | 10 tests passed, 0 failed. |
-| `mise exec -- pnpm --dir scripts/pstack-devin test` | 181 tests passed, 0 failed. |
-| `mise exec -- pnpm --dir scripts/pstack-devin run build` | `built ...\packages\pstack-devin\devin-plugin: 637 files, upstream tree 345e9e6a7408d5ef3c5467b141ca678be1854231`. |
-| `PSTACK_DEVIN_CHECK_PRECOMMIT=1 mise exec -- pnpm --dir scripts/pstack-devin run check-generated` | `check-generated PASS: 637 files, upstream tree 345e9e6a7408d5ef3c5467b141ca678be1854231`. Pre-commit mode was required while the regenerated tree was intentionally uncommitted. |
-| `PSTACK_DEVIN_CHECK_PRECOMMIT=1 mise exec -- pnpm --dir scripts/pstack-devin run verify` | Exit 0. Nested `check-generated` passed with the same 637-file tree; safety scan reported 0 findings; L2 reported 0 unknown compat terms, 0 broken/unresolved links, and 0 unknown/dead roles; L3 passed; 181 tests passed, 0 failed. |
-| `mise exec -- pnpm --dir scripts/pstack-devin run check-generated` | Exit 0 after the generated tree was present in HEAD: `check-generated PASS: 637 files, upstream tree 345e9e6a7408d5ef3c5467b141ca678be1854231`. |
-| `mise exec -- pnpm --dir scripts/pstack-devin run verify` | Exit 0. Nested `check-generated` passed with the same 637-file tree; safety scan reported 0 findings; compat audit reported 0 unknowns; link check reported 0 broken and 0 unresolved; role registry reported 0 unknown and 0 dead; L3 passed; 181 tests passed, 0 failed. |
-| `mise exec -- pnpm --dir scripts/pstack-devin run lint:md` | Exit 0, 40 files linted, 0 issues. |
-| `mise exec -- pnpm --dir scripts/pstack-devin run verify:l2` | Compat audit: 634 files, 754 findings, 0 unknowns. Link check: 153 files, 826 refs resolved, 0 broken, 0 unresolved. Role registry: 0 unknown, 0 dead. |
-| `mise exec -- pnpm --dir scripts/pstack-devin run check:safety` | 637 files scanned, 0 findings. |
-| `mise exec -- pnpm --dir scripts/pstack-devin run verify:l3` | Pack match, compile expected-na, layout 0, separation 0, marketplace checks 0. |
-| `mise exec -- pnpm --dir scripts/pstack-devin exec tsc --noEmit` | Exit 2 on pre-existing `src/apply-update.ts` `is_dev` type errors at lines 359 and 360. No new type error in the files changed for this issue was reported. |
-
-Two earlier plain `verify` probes exited 255 without a diagnostic while `check-generated` was performing its temporary rebuild. One of those probes left `build/staging` plus `build/fetch.git` behind, indicating termination during the rebuild rather than a reported contract failure. A later rerun of the exact plain command passed end to end, as recorded above, so those earlier exits are retained only as transient environment evidence.
-
-The first contract-test run before implementation failed as intended: missing `browser_tab` in `devin.md`, missing `docs/harness/devin/control-ui.md`, the old `extskill:control-ui` vocabulary note, and missing fixture server files. That run also exposed missing worktree APM assets; `mise install` and `apm install` restored those assets before the passing runs.
+The deterministic fixture test still proves only that the fixture serves deterministic markup and does not depend on external resources. It is not browser evidence. Current full-suite results are recorded in `docs/build-verification.md` after regeneration.
 
 ## Unverified items
 
-- Exact `browser_tab` schema actions, parameters, return values, and permission errors.
-- Real browser interaction with the fixture button, input, error message, visual state, and narrow layout.
-- Enterprise permission denial behavior for `BrowserTab(*)`.
+- Exact Devin Desktop `browser_tab` schema actions, parameters, return values, and `BrowserTab(*)` permission errors.
+- Whether a Devin Desktop-hosted session exposes `browser_tab` to parent and subagent contexts.
+- Pure Devin CLI browser control without Orca or another host browser surface.
 - macOS and Linux behavior.
-- Whether a new Devin Desktop session after `apm install` exposes either `browser_tab` or the APM-installed `control-ui` skill to the agent.
+- Orca browser behavior for server-hosted pages, popup windows, downloads, print blocking, and authenticated sites. These were outside the disposable fixture claim.

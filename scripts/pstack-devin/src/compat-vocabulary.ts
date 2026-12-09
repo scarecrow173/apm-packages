@@ -36,8 +36,12 @@ export const VOCABULARY: VocabEntry[] = [
   { pattern: /cloud (agent|VM|dashboard|machine)|environment:\s*"cloud"/i, label: "feature:cloud-agent", cls: "error", note: "no equivalent; error when mandatory, skip when optional" },
   // --- External skills (cursor-team-kit — not Devin-installable) ---
   { pattern: /\bdeslop\b/i, label: "extskill:deslop", cls: "unavailable-external", note: "cursor-team-kit; fallback = plain-words pass" },
-  { pattern: /control-cli/i, label: "extskill:control-cli", cls: "unavailable-external", note: "cursor-team-kit; invoke it when visible, otherwise use the Devin exec/write_to_process/get_output contract" },
-  { pattern: /control-ui/i, label: "extskill:control-ui", cls: "unavailable-external", note: "cursor-team-kit; Devin lane = probe browser_tab, then existing repo browser automation, else report unverified" },
+  { pattern: /control-cli/i, label: "extskill:control-cli", cls: "unavailable-external", note: "cursor-team-kit; invoke it when visible, otherwise use the Orca terminal, Devin exec/write_to_process/get_output, or WSL tmux contract" },
+  { pattern: /control-ui/i, label: "extskill:control-ui", cls: "unavailable-external", note: "cursor-team-kit; Devin lane = Orca embedded browser, then browser_tab, then existing repo browser automation, else report unsupported or unverified" },
+  // --- Host-mediated control lanes introduced by the overlay ---
+  { pattern: /orca terminal|orca-terminal/i, label: "host:orca-terminal", cls: "alternative", note: "host-qualified Orca terminal lane; preferred when ORCA_CLI_COMMAND or the resolved Orca CLI is usable" },
+  { pattern: /wsl tmux|wsl-tmux/i, label: "host:wsl-tmux", cls: "alternative", note: "host-qualified Windows fallback through existing WSL tmux; never install it for a probe" },
+  { pattern: /orca embedded browser|orca-browser/i, label: "host:orca-browser", cls: "alternative", note: "host-qualified Orca embedded browser lane; preferred when ORCA_CLI_COMMAND or the resolved Orca CLI is usable" },
   // --- Devin-local control surfaces introduced by the overlay ---
   { pattern: /browser_tab/i, label: "devin-only:browser-tab", cls: "devin-only", note: "conditional Devin Desktop browser-control surface; probe the live schema before use" },
   { pattern: /testing_agent/i, label: "devin-only:testing-agent", cls: "devin-only", note: "optional only when locally available; never required for Local control-ui" },
