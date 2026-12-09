@@ -15,6 +15,7 @@ lazy fetch disabled. Validation for this change:
 
 - `pnpm --dir scripts/pstack-devin exec tsx --test tests/build.test.ts tests/git.test.ts`: 11/11 tests passed.
 - `pnpm --dir scripts/pstack-devin run build`: PASS, 644 files, upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231`, using the direct upstream fetch path.
+- `pnpm --dir scripts/pstack-devin run verify`: PASS. `check-generated` PASS with the same 644 files and tree; safety scan 0 findings; compat audit 0 unknowns; role registry 0 unknown and 0 dead; L3 and marketplace checks passed; 235/235 tests passed.
 
 ## Final integration documentation (2026-12-09)
 

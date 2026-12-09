@@ -163,9 +163,11 @@ entries — `cursor/plugins/cursor-team-kit/skills/<name>#<upstream.commit>`
 skill dirs on every declared target, including `.agents/skills/` (Devin
 reads it). APM consumers therefore get the real skills; the fallback and
 the no-bundling decision still stand for the `devin plugins install`
-route, which cannot express dependencies. Verified by a scratch-consumer
-`apm install`: `is_virtual: true`, `package_type: claude_skill`, deployed
-to `.agents/skills/deslop` + `.claude/skills/deslop`.
+route, which cannot express dependencies. A pre-dependency scratch probe
+observed the virtual `claude_skill` shape. Fresh current-pin path-source and
+git-source probes on 2026-12-09 deployed `deslop`, `control-cli`, and
+`control-ui` with `setup-pstack-devin` in the scratch consumer
+(`l3-verification.md`).
 
 **Revised for `control-ui` (2026-12-08, `#279`).** The generic
 `control-ui` fallback is now the Devin Local lane contract in
