@@ -22,7 +22,7 @@ cd packages/pstack-devin
 mise exec -- apm pack --dry-run
 ```
 
-Output (verbatim with apm's hard line-wraps rejoined — apm emits real
+Output (apm's hard line-wraps rejoined and paths redacted — apm emits real
 CRLF breaks mid-path at ~80 columns even when piped; the absolute prefix
 is worktree-specific):
 
@@ -31,7 +31,7 @@ is worktree-specific):
 [i] Would write plugin manifest to <worktree>\.claude-plugin\plugin.json
 ```
 
-Raw bytes as apm emits them (`cat -A`):
+Byte-level line breaks as apm emits them (`cat -A`; paths redacted):
 
 ```text
 [i] Would write plugin manifest to ^M$
@@ -142,7 +142,7 @@ Each run appends a dated section below.
 .agents/skills/setup-pstack-devin/scripts/setup.mjs
 ```
 
-Output (verbatim tail):
+Output (redacted tail):
 
 ```text
 [>] Installing dependencies from apm.yml...

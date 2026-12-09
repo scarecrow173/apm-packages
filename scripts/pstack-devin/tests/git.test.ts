@@ -100,7 +100,14 @@ test("catFileBlobs prefetches filtered-clone blobs without lazy fetch", async ()
     { stdio: ["ignore", "pipe", "pipe"] },
   );
   assert.throws(catFile);
-  await catFileBlobs(repoDir, inv.entries, tmpdir());
+  const previousNoLazyFetch = process.env.GIT_NO_LAZY_FETCH;
+  process.env.GIT_NO_LAZY_FETCH = "1";
+  try {
+    await catFileBlobs(repoDir, inv.entries, tmpdir());
+  } finally {
+    if (previousNoLazyFetch === undefined) delete process.env.GIT_NO_LAZY_FETCH;
+    else process.env.GIT_NO_LAZY_FETCH = previousNoLazyFetch;
+  }
   assert.doesNotThrow(catFile);
   const batch = execFileSync(
     "git",
