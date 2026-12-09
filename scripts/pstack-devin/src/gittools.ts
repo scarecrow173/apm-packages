@@ -79,12 +79,33 @@ export function treeSha(repoDir: string, commit: string, subpath: string): strin
   ).trim();
 }
 
+/** Fetch every blob needed for a materialized subtree before reading it.
+ *  `cat-file --batch` otherwise faults missing blobs one at a time through
+ *  the promisor remote; on Windows that can turn a build into hundreds of
+ *  nested fetch processes. Batches of 100 object IDs stay well below Windows
+ *  command-line limits while keeping the prefetch to a few protocol round
+ *  trips. */
+export function prefetchBlobs(repoDir: string, entries: TreeEntry[]): void {
+  const shas = [...new Set(entries.map((entry) => entry.sha))];
+  for (let i = 0; i < shas.length; i += 100) {
+    execFileSync(
+      "git",
+      args(repoDir, [
+        "fetch", "-q", "--depth", "1", "--no-tags", "origin",
+        ...shas.slice(i, i + 100),
+      ]),
+      { stdio: ["ignore", "pipe", "pipe"] },
+    );
+  }
+}
+
 /** Stream every entry's blob payload out of `repoDir` through ONE
  *  `git cat-file --batch` process and write each verbatim to
  *  `<outDir>/<entry.path>`. Rejects when git reports a missing object, a
  *  non-blob object, or a desynchronized stream — always naming the entry
- *  path. A single batch process keeps lazy backfill (promisor fetch in a
- *  `--filter=blob:none` clone) amortized over one protocol session. */
+ *  path. Call `prefetchBlobs` first when materializing a filtered clone;
+ *  otherwise missing blobs are faulted through the promisor remote one at a
+ *  time. */
 export function catFileBlobs(
   repoDir: string,
   entries: TreeEntry[],
