@@ -1,5 +1,22 @@
 # Build verification log — generated `devin-plugin/` (issues `#213`/`#214`)
 
+## Eager upstream blob prefetch (2026-12-09)
+
+Issue `#292` changes maintainer build tooling only. It does not change
+`overlay/`, `upstream.yml`, `apm.yml`, or the generated file set. The build
+previously read a blobless partial clone through `cat-file --batch`; each
+missing blob could start another lazy fetch. On Windows this produced nested
+`git fetch` processes and intermittent stuck builds.
+
+`prefetchBlobs` now fetches the unique blob IDs in the scanned upstream
+inventory in batches before `catFileBlobs` reads them. The regression test
+uses a 105-file filtered fixture clone and proves every blob is readable with
+lazy fetch disabled. Validation for this change:
+
+- `pnpm --dir scripts/pstack-devin exec tsx --test tests/build.test.ts tests/git.test.ts`: 11/11 tests passed.
+- `pnpm --dir scripts/pstack-devin run build`: PASS, 644 files, upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231`, using the direct upstream fetch path.
+- `pnpm --dir scripts/pstack-devin run verify`: PASS. `check-generated` PASS with the same 644 files and tree; safety scan 0 findings; compat audit 0 unknowns; role registry 0 unknown and 0 dead; L3 and marketplace checks passed; 237/237 tests passed.
+
 ## Final integration documentation (2026-12-09)
 
 Issue `#283` changes maintainer/user documentation and one package-structure contract test only. It does not change `overlay/`, `upstream.yml`, `apm.yml`, or the generated file set. A build was still rerun as the final regeneration gate. The tree remains 644 files at upstream tree `345e9e6a7408d5ef3c5467b141ca678be1854231`: 629 upstream files, 14 overlay additions, and generated `provenance.json`. The upstream pin did not move.
@@ -12,7 +29,7 @@ Validation passed:
 - `pnpm --dir scripts/pstack-devin run lint:md`: 47 files, 0 issues.
 - `.devin/skills/verify-pstack-devin/scripts/doctor.mjs`: exit 0; the verification-skill feature map needed no update because `#283` added no maintainer-facing package script.
 
-Direct upstream fetches remain unreliable in this Windows environment. The final build/check used Git's per-command `url.<cache>.insteadOf` rewrite to the already pinned local object cache at the same upstream commit. The generated output was then verified by `check-generated`; no generated file was hand-edited.
+Before `#292`, direct upstream fetches were unreliable in this Windows environment. The `#283` final build/check used Git's per-command `url.<cache>.insteadOf` rewrite to the already pinned local object cache at the same upstream commit. The generated output was then verified by `check-generated`; no generated file was hand-edited. The eager prefetch section above supersedes that transport workaround for current builds.
 
 ## Local history adapter overlay (2026-12-08)
 

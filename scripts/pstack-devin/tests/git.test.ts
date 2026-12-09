@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { execFileSync } from "node:child_process";
 import { fetchAtCommit, listTree, treeSha, catFileBlobs } from "../src/gittools.js";
 import { scanTree } from "../src/inventory.js";
 import { makeFixtureRepo, tmpdir, git } from "./helpers.js";
@@ -79,4 +81,42 @@ test("listTree surfaces non-blob modes for the scanner to reject", () => {
   const link = entries.find((e) => e.path === "evil-link");
   assert.equal(link?.mode, "120000");
   assert.throws(() => scanTree(entries), /evil-link/);
+});
+
+test("catFileBlobs prefetches filtered-clone blobs without lazy fetch", async () => {
+  const NL = String.fromCharCode(10);
+  const files = Array.from({ length: 105 }, (_, i) => ({
+    path: `f/${String(i).padStart(3, "0")}.txt`,
+    content: "blob " + i + NL,
+  }));
+  const repo = makeFixtureRepo(files);
+  git(repo.dir, "config", "uploadpack.allowfilter", "true");
+  const repoDir = fetchAtCommit(pathToFileURL(repo.dir).href, repo.commit, tmpdir());
+  const inv = scanTree(listTree(repoDir, repo.commit, ""));
+  const first = inv.entries[0].sha;
+  const catFile = () => execFileSync(
+    "git",
+    ["--no-lazy-fetch", "-C", repoDir, "cat-file", "-e", first],
+    { stdio: ["ignore", "pipe", "pipe"] },
+  );
+  assert.throws(catFile);
+  const previousNoLazyFetch = process.env.GIT_NO_LAZY_FETCH;
+  process.env.GIT_NO_LAZY_FETCH = "1";
+  try {
+    await catFileBlobs(repoDir, inv.entries, tmpdir());
+  } finally {
+    if (previousNoLazyFetch === undefined) delete process.env.GIT_NO_LAZY_FETCH;
+    else process.env.GIT_NO_LAZY_FETCH = previousNoLazyFetch;
+  }
+  assert.doesNotThrow(catFile);
+  const batch = execFileSync(
+    "git",
+    ["--no-lazy-fetch", "-C", repoDir, "cat-file", "--batch-check"],
+    {
+      input: inv.entries.map((entry) => entry.sha).join(NL),
+      encoding: "utf8",
+    },
+  ).trim().split(NL);
+  assert.equal(batch.length, files.length);
+  assert.equal(batch.every((line) => line.includes(" blob ")), true);
 });
