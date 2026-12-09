@@ -138,9 +138,9 @@ function escapeRegExp(s: string): string {
 
 /** Replace absolute local paths with stable tokens before probe output is
  *  committed to evidence. Windows output alternates between drive slash
- *  directions and sometimes doubles backslashes inside diagnostics, so each
- *  path contributes those spellings; longest first prevents a parent path
- *  from hiding a more specific token. */
+ *  directions, doubles backslashes inside diagnostics, and hard-wraps long
+ *  lines mid-path, so each path contributes wrap-tolerant spellings; longest
+ *  first prevents a parent path from hiding a more specific token. */
 export function redactPathText(
   text: string,
   redactions: PathRedaction[],
@@ -164,7 +164,10 @@ export function redactPathText(
     if (variant === "" || seen.has(key)) continue;
     seen.add(key);
     out = out.replace(
-      new RegExp(escapeRegExp(variant), process.platform === "win32" ? "gi" : "g"),
+      new RegExp(
+        [...variant].map(escapeRegExp).join("(?:\r?\n)?"),
+        process.platform === "win32" ? "gi" : "g",
+      ),
       token,
     );
   }
@@ -194,6 +197,16 @@ export function makeScratchDir(root: string): string {
   throw new Error("could not create a scratch consumer directory");
 }
 
+export function prepareScratchDir(scratch: string): void {
+  if (!fs.existsSync(scratch)) {
+    fs.mkdirSync(scratch, { recursive: true });
+    return;
+  }
+  if (!fs.statSync(scratch).isDirectory() || fs.readdirSync(scratch).length > 0) {
+    throw new Error(`scratch directory must be absent or empty: ${scratch}`);
+  }
+}
+
 /** Recursive rel-path list (forward slashes, sorted). */
 function listFiles(dir: string): string[] {
   const out: string[] = [];
@@ -221,7 +234,7 @@ export function probeConsumer(
   opts: { ref?: string; scratch?: string } = {},
 ): ConsumerResult & { output: string } {
   const scratch = opts.scratch ?? makeScratchDir(pkgRoot);
-  fs.mkdirSync(scratch, { recursive: true });
+  prepareScratchDir(scratch);
   fs.writeFileSync(path.join(scratch, "apm.yml"), consumerManifest(pkgRoot, opts));
   const r = spawnSync(apmExe, ["install"], {
     cwd: scratch,

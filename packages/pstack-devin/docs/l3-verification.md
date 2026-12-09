@@ -14,6 +14,8 @@ blanket-passed.
 - worktree: `.worktrees/pstack-devin-216` (branch `feat/pstack-devin-issue-216`)
 - apm: `Agent Package Manager (APM) CLI version 0.33.0`
   (`"github:microsoft/apm" = "0.33.0"` in `mise.toml`)
+- redaction tokens: `<worktree>` is the absolute worktree root; `<package>`
+  is the absolute `packages/pstack-devin` root inside it
 
 ## 2. `apm pack --dry-run` — observed behavior
 
@@ -27,18 +29,18 @@ CRLF breaks mid-path at ~80 columns even when piped; the absolute prefix
 is worktree-specific):
 
 ```text
-[i] Would write plugin manifest to <worktree>\.github\plugin\plugin.json
-[i] Would write plugin manifest to <worktree>\.claude-plugin\plugin.json
+[i] Would write plugin manifest to <package>\.github\plugin\plugin.json
+[i] Would write plugin manifest to <package>\.claude-plugin\plugin.json
 ```
 
 Byte-level line breaks as apm emits them (`cat -A`; paths redacted):
 
 ```text
 [i] Would write plugin manifest to ^M$
-<worktree>\.gi^M$
+<package>\.gi^M$
 thub\plugin\plugin.json^M$
 [i] Would write plugin manifest to ^M$
-<worktree>\.cl^M$
+<package>\.cl^M$
 aude-plugin\plugin.json^M$
 ```
 
@@ -147,10 +149,10 @@ Output (redacted tail):
 ```text
 [>] Installing dependencies from apm.yml...
 [>] Resolving
-<worktree>...
+<package>...
 [i] Targets: codex  (source: apm.yml)
   [+]
-<worktree>
+<package>
 (local)
   |-- 1 skill(s) integrated -> .agents/skills/
 [i] Added apm_modules/ to .gitignore

@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
   evidenceSection,
+  prepareScratchDir,
   redactPathText,
   scratchBases,
 } from "../src/l3-consumer.js";
@@ -69,4 +71,23 @@ test("scratchBases prefers a short drive-root base only on Windows", () => {
   } else {
     assert.deepEqual(bases, [os.tmpdir()]);
   }
+});
+
+test("redactPathText covers paths hard-wrapped across lines", () => {
+  const pkg = path.join(tmpdir(), "package");
+  const split = Math.floor(pkg.length / 2);
+  const crlf = String.fromCharCode(13, 10);
+  const wrapped = pkg.slice(0, split) + crlf + pkg.slice(split);
+  const out = redactPathText(wrapped, [{ token: "<package>", path: pkg }]);
+  assert.equal(out, "<package>");
+});
+
+test("prepareScratchDir accepts empty directories and rejects occupied ones", () => {
+  const root = tmpdir();
+  const fresh = path.join(root, "fresh");
+  prepareScratchDir(fresh);
+  assert.equal(fs.statSync(fresh).isDirectory(), true);
+  prepareScratchDir(fresh);
+  fs.writeFileSync(path.join(fresh, "apm.yml"), "name: existing" + String.fromCharCode(10));
+  assert.throws(() => prepareScratchDir(fresh), /absent or empty/);
 });
