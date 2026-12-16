@@ -2,9 +2,9 @@
 
 This repository is a marketplace index that organizes multiple APM packages for skills, agents, prompts, and instructions.
 
-It also publishes two aggregator packages:
+It also publishes two cross-package aggregator bundles:
 
-- `basic-dev-foundation`: a foundational bundle of core APM and workflow helpers
+- `basic-dev-foundation`: a foundational bundle of core APM, Git workflow, and writing helpers
 - `recommended-dev-suite`: a broader bundle that adds the repo's higher-level workflow packages
 
 ## Environment Activation (Required Before Work)

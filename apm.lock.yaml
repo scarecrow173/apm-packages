@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-11-19T02:15:04.575210+00:00'
+generated_at: '2026-12-16T07:07:28.872238+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: _local/agent-intelligence
@@ -539,16 +539,16 @@ dependencies:
     .agents/skills/doc-driven-dev-graph/SKILL.ja.md: sha256:45089c291e716361a23f4bbafb89c37c0cd6a3dc9e08195c1688000cf75702f6
     .agents/skills/doc-driven-dev-graph/SKILL.md: sha256:00556e8a2eb2284c341f7f13afd50a023d372749e740c1ecaafd7cdc2cc674f3
     .agents/skills/doc-driven-dev-graph/graphs/doc-driven-dev.yaml: sha256:94d2abe0f2b81552760c9826939e5999638bf9b7d66e896282aec89e5da9f138
-    .agents/skills/doc-driven-dev-graph/references/context-retrieval-contract.ja.md: sha256:7049a0fe838c014da47553f8c2888bb80769354e2268ab9c46ac595e8dd6d596
-    .agents/skills/doc-driven-dev-graph/references/context-retrieval-contract.md: sha256:134a0f6e69bf71aeb85d84a2ea6370c88ac21b920fa7b7f1d9d5579cf864719f
+    .agents/skills/doc-driven-dev-graph/references/context-retrieval-contract.ja.md: sha256:ccdb9b1625edea7e4ab7f2455f4916dbdc28318bb4d5f5dbfba042809c452343
+    .agents/skills/doc-driven-dev-graph/references/context-retrieval-contract.md: sha256:ed9b1033cee5b669951a916da88d731f94a4269bb64038d0f8c5440c79f67125
     .agents/skills/doc-driven-dev-graph/references/delegate-execution-policy.ja.md: sha256:e7ff5aa62fefb013e515008075b650d0e1f89092f19a91430c376552acb8b04c
     .agents/skills/doc-driven-dev-graph/references/delegate-execution-policy.md: sha256:33d9065d0453c0e3e297b42cc50113d9acf5762e1360f7514b40955a652328a5
     .agents/skills/doc-driven-dev-graph/references/evidence-store-contract.ja.md: sha256:7e42553ebed796400a89b14c5f5a676cfb92602a5fbbca2d78413b22c2c8c7df
     .agents/skills/doc-driven-dev-graph/references/evidence-store-contract.md: sha256:d89e43a55ceb93f66f0bd88b10f0faf06d4738acb64b723d8eadf46711522076
     .agents/skills/doc-driven-dev-graph/references/execution-contract.ja.md: sha256:0490739be2768bed75623dfd55f85db9866631f93a80eebbae9a38671a7cc60d
     .agents/skills/doc-driven-dev-graph/references/execution-contract.md: sha256:92e9bbf4329a90df6f108cfa953e06129cbc0f06862e1c2a9549031996929fed
-    .agents/skills/doc-driven-dev-graph/references/execution-outcome-contract.ja.md: sha256:27de9f07ad292d8cba9886b33a7f25ad1da721fbbd6ff8b8f16d81da65aef979
-    .agents/skills/doc-driven-dev-graph/references/execution-outcome-contract.md: sha256:a7009f9eaabb5fabac316017cc3dc9bf4b6c29a15da1411df30cd67d95624936
+    .agents/skills/doc-driven-dev-graph/references/execution-outcome-contract.ja.md: sha256:9832f4d7c297f58bddf17824d8fc3d8c5ea265fb0746bee762fd985efcf884a2
+    .agents/skills/doc-driven-dev-graph/references/execution-outcome-contract.md: sha256:d0ace8c71c0f7c9603adb252a704b2184c7ef0fd50269fde2443cedb6ba8da15
     .agents/skills/doc-driven-dev-graph/references/execution-store-contract.ja.md: sha256:8584e8cacb45764473280ec691616e88cc5a8935ca3141b7df720027870efd7a
     .agents/skills/doc-driven-dev-graph/references/execution-store-contract.md: sha256:ee952c3c1bcfb143fa8888587224b6f1d4448a38b2a2dc3ed24ce84bd47ce6ae
     .agents/skills/doc-driven-dev-graph/references/graph-contract.ja.md: sha256:46434ff9ccb7207708e0ebd398d7519cabf23075419cbbe42ef8da5fe02d5772
@@ -577,7 +577,7 @@ dependencies:
     .agents/skills/doc-maintenance/SKILL.md: sha256:b2c8463476ef16a31bf0256f288b654a10ccd44c8e68c8c68def7de14f68703d
     .agents/skills/doc-maintenance/references/ownership-contract.ja.md: sha256:4d214f6046326b8329f5ce65e77dce81bac45b21b8b4a647aeff7c2a81039fdb
     .agents/skills/doc-maintenance/references/ownership-contract.md: sha256:4aad1672b53c8233f1cb22f13bd320b5fe0f0bb31649243831e8934daf3675ae
-    .agents/skills/doc-maintenance/scripts/doc_maintenance.js: sha256:be73fc0e17f64821db1d379dc61fbbeb53f2482e61bd7973eeb892f4bd285dc0
+    .agents/skills/doc-maintenance/scripts/doc_maintenance.js: sha256:0bfc31b1a6f1eb63dddcd683cf20ba4f4d898490295a6bacf0251a7581a2868a
     .agents/skills/doc-maintenance/scripts/migrate_docs.js: sha256:d54e6b15cb1f1e2cc8972692079e040133b6ad4fc051e9151a77dd038708dbe1
     .agents/skills/doc-maintenance/scripts/migrate_ids.js: sha256:5373bee83748c2dd1fa49ec8aa737336ed7390971ddf74724e00f87ea6cf2f9d
     .agents/skills/doc-maintenance/scripts/promote_index.js: sha256:0f6e36dceca5f99fa06755c5cac5a6ab2043c0e71877b507dd162482cb8269d2
@@ -588,7 +588,7 @@ dependencies:
     .agents/skills/doc-status/references/document-lifecycle-analysis.md: sha256:cb598fc3eb9210288370548d80f3e5d5081b69013f700652295edc6746da12f4
     .agents/skills/doc-status/scripts/audit_docs.js: sha256:f2d298a313360111391d36baf58a2ebee21078922fc00083ad20e5dc651a8a80
     .agents/skills/doc-status/scripts/doc_status.js: sha256:1a25b481e2afe258459b4ff133d7cd83f14c15a2b270b71790680d920dc90e3f
-    .agents/skills/doc-status/scripts/list_docs.js: sha256:49929051df281ea9608a243c3acb63c8adce86b90795f3c55a00e6a6dc05f645
+    .agents/skills/doc-status/scripts/list_docs.js: sha256:0a6e498d2a78bcb3f94f4f429b3b31429839dabbfc432e0b5f82b333d9ba9b3a
     .agents/skills/idea-doc/SKILL.ja.md: sha256:a9c7f4e4e21d344e886c70abaa1b6d59ccf13a7c8b32fbf6d9a86bee89c0fd4e
     .agents/skills/idea-doc/SKILL.md: sha256:025f0f16d740d2987a13b9513c00c30fb4cf1b602d0c296c80d7fae0fb9d5812
     .agents/skills/idea-doc/assets/templates/idea.ja.md: sha256:a23f1285e5f18c9cc6cc46cf731566658eb88235224df046da8a6a82e1e03a60
@@ -596,8 +596,8 @@ dependencies:
     .agents/skills/idea-doc/references/idea-conventions.ja.md: sha256:7b3b66c00518afc7a8ca7151da23b42b48b62fdb6ccb68d1ffbc90bfa73d4220
     .agents/skills/idea-doc/references/idea-conventions.md: sha256:4c2ee0b1e280b8f358fd5311bbde4f75d836302cec9a7aa770decf20ff248e68
     .agents/skills/idea-doc/scripts/new_idea.js: sha256:11e335c3d257eb73d1002d190a4b96091baba664dd663b593e26b8aa451394e1
-    .agents/skills/impl-doc/SKILL.ja.md: sha256:4352c51694a361c1d0e8378e937bb5f3bfa5c99ca420904958ab81c52055f56f
-    .agents/skills/impl-doc/SKILL.md: sha256:c9b67e5e2c1a626d012cce9d4647f3fefbad1f7c7b487202fa86798ec09313ec
+    .agents/skills/impl-doc/SKILL.ja.md: sha256:e15facca0993a27cf3cbb712d590656284f71293a3f4c4a4d2de4b6fc22b9c74
+    .agents/skills/impl-doc/SKILL.md: sha256:b5ad197435900d92b6d407d1b500af4cf4ea0225332bc6c0b94c8f7d8fdce45c
     .agents/skills/impl-doc/assets/templates/experiment-log.ja.jsonl: sha256:78afe13493676a9f8cacdb89525ff93751f893cd77d1544ee97db716d52f24f7
     .agents/skills/impl-doc/assets/templates/experiment-log.jsonl: sha256:78afe13493676a9f8cacdb89525ff93751f893cd77d1544ee97db716d52f24f7
     .agents/skills/impl-doc/assets/templates/implementation-record.ja.md: sha256:0748df37a521455f3fb8b396dff0ebd2e6198da77ab1d2bb37877ee561e9ba93
@@ -630,8 +630,8 @@ dependencies:
     .agents/skills/plan-doc/SKILL.md: sha256:d243047621363d1d1c5a1f636bb4cf75f56542bbab58e677e61078f85048fae9
     .agents/skills/plan-doc/assets/templates/plan.ja.md: sha256:e8a4ef95f158fc8c54b78c5d5bffb4f3f0713a05ee3801ed8ce40060331a3248
     .agents/skills/plan-doc/assets/templates/plan.md: sha256:c930777be141d52090f2b37992d54a3f9c367be192b401233e440b500332bd19
-    .agents/skills/plan-doc/references/plan-conventions.ja.md: sha256:87e94b1b361c0e577bb6b3d6f8d1d7c22f05794ee7d759bd38520fed782c83a1
-    .agents/skills/plan-doc/references/plan-conventions.md: sha256:c27a2634b09258b6fe41b59c22aca9e71c7becdc5a8cf64243d310461d7eec0d
+    .agents/skills/plan-doc/references/plan-conventions.ja.md: sha256:89e86a655192434c41b954c4d10f1b4d4584121927b8e91d06084d3e547cdb99
+    .agents/skills/plan-doc/references/plan-conventions.md: sha256:b1311d9fd6a9d72c3f4097afa223729bcbc99b29f6d3554ff257a5f4060a3ea8
     .agents/skills/planning-flow/SKILL.ja.md: sha256:fba0e05fef46f6b7a2178054de7fd0f6b60a7d023f88c07c862a8c439de0df9e
     .agents/skills/planning-flow/SKILL.md: sha256:0c55d7601463646b7d59d17393d1b6de44e96240f32a5272de25b1737fe1245d
     .agents/skills/skill-discovery-protocol/SKILL.ja.md: sha256:4a0cd73f365bc74b39ce663e3793e31815ef8384144c831722a337783e94d6a9
@@ -674,10 +674,10 @@ dependencies:
     .agents/skills/task-doc/SKILL.md: sha256:904a524852aa6801fdc2dd4f73ae4cc6f067fd996e762e54db73b5440058d09a
     .agents/skills/task-doc/assets/templates/task.ja.md: sha256:f79c17e060b0ed1cbf3dd2828cb37f39c0980e75e958f5f928a4c0c38b48f3d4
     .agents/skills/task-doc/assets/templates/task.md: sha256:d86a3d65ff5a413faeaa5482a1635aaf7e78bae137c941b6c0e7d5302fdf9e0c
-    .agents/skills/task-doc/references/task-conventions.ja.md: sha256:ed95532778cf618d1ed54aaa118485c0380465be65a8770d90952eb2697b7329
-    .agents/skills/task-doc/references/task-conventions.md: sha256:9f91cf0c5b6bcf1ccf46e1bd5492671e09292a1d18d8942ac729fddf14bcd543
-    .agents/skills/test-spec-doc/SKILL.ja.md: sha256:17573d19da605db019cfea5ad314b703bd33b32586209ff261985afb1cd90365
-    .agents/skills/test-spec-doc/SKILL.md: sha256:b91dcbb4be3e9860e6b371260c5882ba84b6a54b65690a1fb3793c30a2b9efb1
+    .agents/skills/task-doc/references/task-conventions.ja.md: sha256:1ffe15b7ca8a4236cdde7bbee037a0004cc71ca6f62ef33c11e8b779ba0304a4
+    .agents/skills/task-doc/references/task-conventions.md: sha256:46ad7f1ac0c9040462a71b516f4afafc268faa40d9e8334cc41d6a80746d6664
+    .agents/skills/test-spec-doc/SKILL.ja.md: sha256:134a46db2ed3d4fff9f0eb10044b2f18bbe84f9a7c510cb7d0f453b52a98b2b3
+    .agents/skills/test-spec-doc/SKILL.md: sha256:0b67014b20e60b45dc2566d3539c2d1343c5b6b2d52139873066cee4fc4dfd2b
     .agents/skills/test-spec-doc/assets/templates/test-spec.ja.md: sha256:b91cdfb8ab4b5196c4fcb4b45a846cf8cb6f2c73e2ce88775569cadc03b0757c
     .agents/skills/test-spec-doc/assets/templates/test-spec.md: sha256:79be3acf026806c00287f34e4f5ed848d5697a6653a4ad22c716ccc93f5723b0
     .agents/skills/test-spec-doc/references/test-spec-conventions.ja.md: sha256:12c40f4a31768ecaee99017f81e4eb99234bb4441fc8f520939aa4cffe3f1b20
@@ -748,16 +748,16 @@ dependencies:
     .claude/skills/doc-driven-dev-graph/SKILL.ja.md: sha256:45089c291e716361a23f4bbafb89c37c0cd6a3dc9e08195c1688000cf75702f6
     .claude/skills/doc-driven-dev-graph/SKILL.md: sha256:00556e8a2eb2284c341f7f13afd50a023d372749e740c1ecaafd7cdc2cc674f3
     .claude/skills/doc-driven-dev-graph/graphs/doc-driven-dev.yaml: sha256:94d2abe0f2b81552760c9826939e5999638bf9b7d66e896282aec89e5da9f138
-    .claude/skills/doc-driven-dev-graph/references/context-retrieval-contract.ja.md: sha256:7049a0fe838c014da47553f8c2888bb80769354e2268ab9c46ac595e8dd6d596
-    .claude/skills/doc-driven-dev-graph/references/context-retrieval-contract.md: sha256:134a0f6e69bf71aeb85d84a2ea6370c88ac21b920fa7b7f1d9d5579cf864719f
+    .claude/skills/doc-driven-dev-graph/references/context-retrieval-contract.ja.md: sha256:ccdb9b1625edea7e4ab7f2455f4916dbdc28318bb4d5f5dbfba042809c452343
+    .claude/skills/doc-driven-dev-graph/references/context-retrieval-contract.md: sha256:ed9b1033cee5b669951a916da88d731f94a4269bb64038d0f8c5440c79f67125
     .claude/skills/doc-driven-dev-graph/references/delegate-execution-policy.ja.md: sha256:e7ff5aa62fefb013e515008075b650d0e1f89092f19a91430c376552acb8b04c
     .claude/skills/doc-driven-dev-graph/references/delegate-execution-policy.md: sha256:33d9065d0453c0e3e297b42cc50113d9acf5762e1360f7514b40955a652328a5
     .claude/skills/doc-driven-dev-graph/references/evidence-store-contract.ja.md: sha256:7e42553ebed796400a89b14c5f5a676cfb92602a5fbbca2d78413b22c2c8c7df
     .claude/skills/doc-driven-dev-graph/references/evidence-store-contract.md: sha256:d89e43a55ceb93f66f0bd88b10f0faf06d4738acb64b723d8eadf46711522076
     .claude/skills/doc-driven-dev-graph/references/execution-contract.ja.md: sha256:0490739be2768bed75623dfd55f85db9866631f93a80eebbae9a38671a7cc60d
     .claude/skills/doc-driven-dev-graph/references/execution-contract.md: sha256:92e9bbf4329a90df6f108cfa953e06129cbc0f06862e1c2a9549031996929fed
-    .claude/skills/doc-driven-dev-graph/references/execution-outcome-contract.ja.md: sha256:27de9f07ad292d8cba9886b33a7f25ad1da721fbbd6ff8b8f16d81da65aef979
-    .claude/skills/doc-driven-dev-graph/references/execution-outcome-contract.md: sha256:a7009f9eaabb5fabac316017cc3dc9bf4b6c29a15da1411df30cd67d95624936
+    .claude/skills/doc-driven-dev-graph/references/execution-outcome-contract.ja.md: sha256:9832f4d7c297f58bddf17824d8fc3d8c5ea265fb0746bee762fd985efcf884a2
+    .claude/skills/doc-driven-dev-graph/references/execution-outcome-contract.md: sha256:d0ace8c71c0f7c9603adb252a704b2184c7ef0fd50269fde2443cedb6ba8da15
     .claude/skills/doc-driven-dev-graph/references/execution-store-contract.ja.md: sha256:8584e8cacb45764473280ec691616e88cc5a8935ca3141b7df720027870efd7a
     .claude/skills/doc-driven-dev-graph/references/execution-store-contract.md: sha256:ee952c3c1bcfb143fa8888587224b6f1d4448a38b2a2dc3ed24ce84bd47ce6ae
     .claude/skills/doc-driven-dev-graph/references/graph-contract.ja.md: sha256:46434ff9ccb7207708e0ebd398d7519cabf23075419cbbe42ef8da5fe02d5772
@@ -786,7 +786,7 @@ dependencies:
     .claude/skills/doc-maintenance/SKILL.md: sha256:b2c8463476ef16a31bf0256f288b654a10ccd44c8e68c8c68def7de14f68703d
     .claude/skills/doc-maintenance/references/ownership-contract.ja.md: sha256:4d214f6046326b8329f5ce65e77dce81bac45b21b8b4a647aeff7c2a81039fdb
     .claude/skills/doc-maintenance/references/ownership-contract.md: sha256:4aad1672b53c8233f1cb22f13bd320b5fe0f0bb31649243831e8934daf3675ae
-    .claude/skills/doc-maintenance/scripts/doc_maintenance.js: sha256:be73fc0e17f64821db1d379dc61fbbeb53f2482e61bd7973eeb892f4bd285dc0
+    .claude/skills/doc-maintenance/scripts/doc_maintenance.js: sha256:0bfc31b1a6f1eb63dddcd683cf20ba4f4d898490295a6bacf0251a7581a2868a
     .claude/skills/doc-maintenance/scripts/migrate_docs.js: sha256:d54e6b15cb1f1e2cc8972692079e040133b6ad4fc051e9151a77dd038708dbe1
     .claude/skills/doc-maintenance/scripts/migrate_ids.js: sha256:5373bee83748c2dd1fa49ec8aa737336ed7390971ddf74724e00f87ea6cf2f9d
     .claude/skills/doc-maintenance/scripts/promote_index.js: sha256:0f6e36dceca5f99fa06755c5cac5a6ab2043c0e71877b507dd162482cb8269d2
@@ -797,7 +797,7 @@ dependencies:
     .claude/skills/doc-status/references/document-lifecycle-analysis.md: sha256:cb598fc3eb9210288370548d80f3e5d5081b69013f700652295edc6746da12f4
     .claude/skills/doc-status/scripts/audit_docs.js: sha256:f2d298a313360111391d36baf58a2ebee21078922fc00083ad20e5dc651a8a80
     .claude/skills/doc-status/scripts/doc_status.js: sha256:1a25b481e2afe258459b4ff133d7cd83f14c15a2b270b71790680d920dc90e3f
-    .claude/skills/doc-status/scripts/list_docs.js: sha256:49929051df281ea9608a243c3acb63c8adce86b90795f3c55a00e6a6dc05f645
+    .claude/skills/doc-status/scripts/list_docs.js: sha256:0a6e498d2a78bcb3f94f4f429b3b31429839dabbfc432e0b5f82b333d9ba9b3a
     .claude/skills/idea-doc/SKILL.ja.md: sha256:a9c7f4e4e21d344e886c70abaa1b6d59ccf13a7c8b32fbf6d9a86bee89c0fd4e
     .claude/skills/idea-doc/SKILL.md: sha256:025f0f16d740d2987a13b9513c00c30fb4cf1b602d0c296c80d7fae0fb9d5812
     .claude/skills/idea-doc/assets/templates/idea.ja.md: sha256:a23f1285e5f18c9cc6cc46cf731566658eb88235224df046da8a6a82e1e03a60
@@ -805,8 +805,8 @@ dependencies:
     .claude/skills/idea-doc/references/idea-conventions.ja.md: sha256:7b3b66c00518afc7a8ca7151da23b42b48b62fdb6ccb68d1ffbc90bfa73d4220
     .claude/skills/idea-doc/references/idea-conventions.md: sha256:4c2ee0b1e280b8f358fd5311bbde4f75d836302cec9a7aa770decf20ff248e68
     .claude/skills/idea-doc/scripts/new_idea.js: sha256:11e335c3d257eb73d1002d190a4b96091baba664dd663b593e26b8aa451394e1
-    .claude/skills/impl-doc/SKILL.ja.md: sha256:4352c51694a361c1d0e8378e937bb5f3bfa5c99ca420904958ab81c52055f56f
-    .claude/skills/impl-doc/SKILL.md: sha256:c9b67e5e2c1a626d012cce9d4647f3fefbad1f7c7b487202fa86798ec09313ec
+    .claude/skills/impl-doc/SKILL.ja.md: sha256:e15facca0993a27cf3cbb712d590656284f71293a3f4c4a4d2de4b6fc22b9c74
+    .claude/skills/impl-doc/SKILL.md: sha256:b5ad197435900d92b6d407d1b500af4cf4ea0225332bc6c0b94c8f7d8fdce45c
     .claude/skills/impl-doc/assets/templates/experiment-log.ja.jsonl: sha256:78afe13493676a9f8cacdb89525ff93751f893cd77d1544ee97db716d52f24f7
     .claude/skills/impl-doc/assets/templates/experiment-log.jsonl: sha256:78afe13493676a9f8cacdb89525ff93751f893cd77d1544ee97db716d52f24f7
     .claude/skills/impl-doc/assets/templates/implementation-record.ja.md: sha256:0748df37a521455f3fb8b396dff0ebd2e6198da77ab1d2bb37877ee561e9ba93
@@ -839,8 +839,8 @@ dependencies:
     .claude/skills/plan-doc/SKILL.md: sha256:d243047621363d1d1c5a1f636bb4cf75f56542bbab58e677e61078f85048fae9
     .claude/skills/plan-doc/assets/templates/plan.ja.md: sha256:e8a4ef95f158fc8c54b78c5d5bffb4f3f0713a05ee3801ed8ce40060331a3248
     .claude/skills/plan-doc/assets/templates/plan.md: sha256:c930777be141d52090f2b37992d54a3f9c367be192b401233e440b500332bd19
-    .claude/skills/plan-doc/references/plan-conventions.ja.md: sha256:87e94b1b361c0e577bb6b3d6f8d1d7c22f05794ee7d759bd38520fed782c83a1
-    .claude/skills/plan-doc/references/plan-conventions.md: sha256:c27a2634b09258b6fe41b59c22aca9e71c7becdc5a8cf64243d310461d7eec0d
+    .claude/skills/plan-doc/references/plan-conventions.ja.md: sha256:89e86a655192434c41b954c4d10f1b4d4584121927b8e91d06084d3e547cdb99
+    .claude/skills/plan-doc/references/plan-conventions.md: sha256:b1311d9fd6a9d72c3f4097afa223729bcbc99b29f6d3554ff257a5f4060a3ea8
     .claude/skills/planning-flow/SKILL.ja.md: sha256:fba0e05fef46f6b7a2178054de7fd0f6b60a7d023f88c07c862a8c439de0df9e
     .claude/skills/planning-flow/SKILL.md: sha256:0c55d7601463646b7d59d17393d1b6de44e96240f32a5272de25b1737fe1245d
     .claude/skills/skill-discovery-protocol/SKILL.ja.md: sha256:4a0cd73f365bc74b39ce663e3793e31815ef8384144c831722a337783e94d6a9
@@ -883,10 +883,10 @@ dependencies:
     .claude/skills/task-doc/SKILL.md: sha256:904a524852aa6801fdc2dd4f73ae4cc6f067fd996e762e54db73b5440058d09a
     .claude/skills/task-doc/assets/templates/task.ja.md: sha256:f79c17e060b0ed1cbf3dd2828cb37f39c0980e75e958f5f928a4c0c38b48f3d4
     .claude/skills/task-doc/assets/templates/task.md: sha256:d86a3d65ff5a413faeaa5482a1635aaf7e78bae137c941b6c0e7d5302fdf9e0c
-    .claude/skills/task-doc/references/task-conventions.ja.md: sha256:ed95532778cf618d1ed54aaa118485c0380465be65a8770d90952eb2697b7329
-    .claude/skills/task-doc/references/task-conventions.md: sha256:9f91cf0c5b6bcf1ccf46e1bd5492671e09292a1d18d8942ac729fddf14bcd543
-    .claude/skills/test-spec-doc/SKILL.ja.md: sha256:17573d19da605db019cfea5ad314b703bd33b32586209ff261985afb1cd90365
-    .claude/skills/test-spec-doc/SKILL.md: sha256:b91dcbb4be3e9860e6b371260c5882ba84b6a54b65690a1fb3793c30a2b9efb1
+    .claude/skills/task-doc/references/task-conventions.ja.md: sha256:1ffe15b7ca8a4236cdde7bbee037a0004cc71ca6f62ef33c11e8b779ba0304a4
+    .claude/skills/task-doc/references/task-conventions.md: sha256:46ad7f1ac0c9040462a71b516f4afafc268faa40d9e8334cc41d6a80746d6664
+    .claude/skills/test-spec-doc/SKILL.ja.md: sha256:134a46db2ed3d4fff9f0eb10044b2f18bbe84f9a7c510cb7d0f453b52a98b2b3
+    .claude/skills/test-spec-doc/SKILL.md: sha256:0b67014b20e60b45dc2566d3539c2d1343c5b6b2d52139873066cee4fc4dfd2b
     .claude/skills/test-spec-doc/assets/templates/test-spec.ja.md: sha256:b91cdfb8ab4b5196c4fcb4b45a846cf8cb6f2c73e2ce88775569cadc03b0757c
     .claude/skills/test-spec-doc/assets/templates/test-spec.md: sha256:79be3acf026806c00287f34e4f5ed848d5697a6653a4ad22c716ccc93f5723b0
     .claude/skills/test-spec-doc/references/test-spec-conventions.ja.md: sha256:12c40f4a31768ecaee99017f81e4eb99234bb4441fc8f520939aa4cffe3f1b20
@@ -964,6 +964,14 @@ dependencies:
   local_path: ./packages/github-issue-handoff
   is_dev: true
   declared_license: MIT
+- repo_url: _local/humanizer
+  name: humanizer
+  version: 0.1.0
+  package_type: apm_package
+  source: local
+  local_path: ./packages/humanizer
+  is_dev: true
+  declared_license: MIT
 - repo_url: _local/japanese-tech-writing
   name: japanese-tech-writing
   version: 0.1.0
@@ -986,12 +994,12 @@ dependencies:
   - .claude/skills/setup-pstack-devin/scripts/roles.json
   - .claude/skills/setup-pstack-devin/scripts/setup.mjs
   deployed_file_hashes:
-    .agents/skills/setup-pstack-devin/SKILL.md: sha256:89ad8e96451057605b8398998ff8046da2a299de364cabb0bcf2ecb98e93808f
-    .agents/skills/setup-pstack-devin/scripts/roles.json: sha256:b7e75310e8fd3d28a45359aa036172fcefa5f95f689b9ab5f6105a83016ea9c8
-    .agents/skills/setup-pstack-devin/scripts/setup.mjs: sha256:611e4016f09d6551ec0bc5a3956b7ac23bddc769d34d90ccf0edc1be0c059521
-    .claude/skills/setup-pstack-devin/SKILL.md: sha256:89ad8e96451057605b8398998ff8046da2a299de364cabb0bcf2ecb98e93808f
-    .claude/skills/setup-pstack-devin/scripts/roles.json: sha256:b7e75310e8fd3d28a45359aa036172fcefa5f95f689b9ab5f6105a83016ea9c8
-    .claude/skills/setup-pstack-devin/scripts/setup.mjs: sha256:611e4016f09d6551ec0bc5a3956b7ac23bddc769d34d90ccf0edc1be0c059521
+    .agents/skills/setup-pstack-devin/SKILL.md: sha256:29756783e78373c05473a9b925f63cfee440c38442f8cbb5e4934a350c88ec86
+    .agents/skills/setup-pstack-devin/scripts/roles.json: sha256:36b114e7ae30ccf54d468ba1c34ad14563693f0bcadc83fa8ebfa9dcee66a755
+    .agents/skills/setup-pstack-devin/scripts/setup.mjs: sha256:e16ecb91f3b45d4cbd4dd708dff4e0de000db32035aabdb52120186442cb0bf0
+    .claude/skills/setup-pstack-devin/SKILL.md: sha256:29756783e78373c05473a9b925f63cfee440c38442f8cbb5e4934a350c88ec86
+    .claude/skills/setup-pstack-devin/scripts/roles.json: sha256:36b114e7ae30ccf54d468ba1c34ad14563693f0bcadc83fa8ebfa9dcee66a755
+    .claude/skills/setup-pstack-devin/scripts/setup.mjs: sha256:e16ecb91f3b45d4cbd4dd708dff4e0de000db32035aabdb52120186442cb0bf0
   source: local
   local_path: ./packages/pstack-devin
   is_dev: true
@@ -1110,6 +1118,30 @@ dependencies:
   package_type: apm_package
   source: local
   local_path: ./packages/visualization
+  is_dev: true
+  declared_license: MIT
+- repo_url: _local/humanizer
+  name: humanizer
+  version: 0.1.0
+  depth: 2
+  resolved_by: _local/basic-dev-foundation
+  package_type: apm_package
+  source: local
+  local_path: ../humanizer
+  declaring_parent: ./packages/basic-dev-foundation
+  anchored_local_path: packages/humanizer
+  is_dev: true
+  declared_license: MIT
+- repo_url: _local/japanese-tech-writing
+  name: japanese-tech-writing
+  version: 0.1.0
+  depth: 2
+  resolved_by: _local/basic-dev-foundation
+  package_type: apm_package
+  source: local
+  local_path: ../japanese-tech-writing
+  declaring_parent: ./packages/basic-dev-foundation
+  anchored_local_path: packages/japanese-tech-writing
   is_dev: true
   declared_license: MIT
 - repo_url: addyosmani/agent-skills
@@ -1294,6 +1326,90 @@ dependencies:
     .agents/skills/test-driven-development/SKILL.md: sha256:71fdddb96c2c54041fcfbfdaef3c172b202fb9240b609e658d9d82edbed6cad1
     .claude/skills/test-driven-development/SKILL.md: sha256:71fdddb96c2c54041fcfbfdaef3c172b202fb9240b609e658d9d82edbed6cad1
   content_hash: sha256:133428ac28fa75cf6f8cf5dafea8d603022852ce59a0520620784c7e3dc7e519
+  is_dev: true
+- repo_url: blader/humanizer
+  alias: humanizer
+  name: humanizer
+  host: github.com
+  resolved_commit: a7d8ee075f06e624024beac0d4485b179a5e16ab
+  version: unknown
+  virtual_path: skills/humanizer
+  is_virtual: true
+  depth: 2
+  resolved_by: _local/humanizer
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/humanizer
+  - .agents/skills/humanizer/SKILL.md
+  - .claude/skills/humanizer
+  - .claude/skills/humanizer/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/humanizer/SKILL.md: sha256:27056f29f711f28d4f397cb2d8df448f96fac1fa52d1cf90da4feee17690ff62
+    .claude/skills/humanizer/SKILL.md: sha256:27056f29f711f28d4f397cb2d8df448f96fac1fa52d1cf90da4feee17690ff62
+  content_hash: sha256:9274e2825cbb198d41b595e14c763c65a524d87e3c98177a3d09b3eb44d57bd0
+  is_dev: true
+- repo_url: cursor/plugins
+  name: control-cli
+  host: github.com
+  resolved_commit: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
+  resolved_ref: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
+  version: unknown
+  virtual_path: cursor-team-kit/skills/control-cli
+  is_virtual: true
+  depth: 2
+  resolved_by: _local/pstack-devin
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/control-cli
+  - .agents/skills/control-cli/SKILL.md
+  - .claude/skills/control-cli
+  - .claude/skills/control-cli/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/control-cli/SKILL.md: sha256:13ac93e595bbda2000849bdb815d5f2ca03f7c2ca63788c8335f9212b9b422a2
+    .claude/skills/control-cli/SKILL.md: sha256:13ac93e595bbda2000849bdb815d5f2ca03f7c2ca63788c8335f9212b9b422a2
+  content_hash: sha256:3f6ccb21788bdf59ee96b54eac9ad35aa75e733e44700910c8d2998b165e888b
+  is_dev: true
+- repo_url: cursor/plugins
+  name: control-ui
+  host: github.com
+  resolved_commit: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
+  resolved_ref: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
+  version: unknown
+  virtual_path: cursor-team-kit/skills/control-ui
+  is_virtual: true
+  depth: 2
+  resolved_by: _local/pstack-devin
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/control-ui
+  - .agents/skills/control-ui/SKILL.md
+  - .claude/skills/control-ui
+  - .claude/skills/control-ui/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/control-ui/SKILL.md: sha256:410cae25bdb1e5d2323b126abc5047b0213be7fdb0195710213fa8de8a751871
+    .claude/skills/control-ui/SKILL.md: sha256:410cae25bdb1e5d2323b126abc5047b0213be7fdb0195710213fa8de8a751871
+  content_hash: sha256:29343abf8da1f692915ef82d11a1ce6d03d211101792b39f8c66e2f7c7868d05
+  is_dev: true
+- repo_url: cursor/plugins
+  name: deslop
+  host: github.com
+  resolved_commit: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
+  resolved_ref: ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8
+  version: unknown
+  virtual_path: cursor-team-kit/skills/deslop
+  is_virtual: true
+  depth: 2
+  resolved_by: _local/pstack-devin
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/deslop
+  - .agents/skills/deslop/SKILL.md
+  - .claude/skills/deslop
+  - .claude/skills/deslop/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/deslop/SKILL.md: sha256:2f7b7def74af7ed11f5b44b4d32f0f91fca8c5d1f92bf2171e8d12fd33a0f810
+    .claude/skills/deslop/SKILL.md: sha256:2f7b7def74af7ed11f5b44b4d32f0f91fca8c5d1f92bf2171e8d12fd33a0f810
+  content_hash: sha256:8883a7d459c07a0b2ee06972e79baa634009aa3bab969a6650acbefac394ad41
   is_dev: true
 - repo_url: github/awesome-copilot
   name: agent-governance
@@ -2994,6 +3110,42 @@ deployments:
   content_hash: sha256:f1f575e5af5cb7b2a42ce22dc2112190b2834fef7b31fe75bd44cd0af5db0e62
 - kind: project-relative
   target: agent-skills
+  value: .agents/skills/control-cli
+  runtime: null
+  scope: project
+  owners:
+  - cursor/plugins/cursor-team-kit/skills/control-cli
+  active_owner: cursor/plugins/cursor-team-kit/skills/control-cli
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/control-cli/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - cursor/plugins/cursor-team-kit/skills/control-cli
+  active_owner: cursor/plugins/cursor-team-kit/skills/control-cli
+  content_hash: sha256:13ac93e595bbda2000849bdb815d5f2ca03f7c2ca63788c8335f9212b9b422a2
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/control-ui
+  runtime: null
+  scope: project
+  owners:
+  - cursor/plugins/cursor-team-kit/skills/control-ui
+  active_owner: cursor/plugins/cursor-team-kit/skills/control-ui
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/control-ui/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - cursor/plugins/cursor-team-kit/skills/control-ui
+  active_owner: cursor/plugins/cursor-team-kit/skills/control-ui
+  content_hash: sha256:410cae25bdb1e5d2323b126abc5047b0213be7fdb0195710213fa8de8a751871
+- kind: project-relative
+  target: agent-skills
   value: .agents/skills/conventional-branch
   runtime: null
   scope: project
@@ -3210,6 +3362,24 @@ deployments:
   content_hash: sha256:4ba41069438cac98792f81a25d132dfad4d3af5cb32edbf5084266b0a4e0d1c6
 - kind: project-relative
   target: agent-skills
+  value: .agents/skills/deslop
+  runtime: null
+  scope: project
+  owners:
+  - cursor/plugins/cursor-team-kit/skills/deslop
+  active_owner: cursor/plugins/cursor-team-kit/skills/deslop
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/deslop/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - cursor/plugins/cursor-team-kit/skills/deslop
+  active_owner: cursor/plugins/cursor-team-kit/skills/deslop
+  content_hash: sha256:2f7b7def74af7ed11f5b44b4d32f0f91fca8c5d1f92bf2171e8d12fd33a0f810
+- kind: project-relative
+  target: agent-skills
   value: .agents/skills/discovery-doc
   runtime: null
   scope: project
@@ -3387,7 +3557,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:7049a0fe838c014da47553f8c2888bb80769354e2268ab9c46ac595e8dd6d596
+  content_hash: sha256:ccdb9b1625edea7e4ab7f2455f4916dbdc28318bb4d5f5dbfba042809c452343
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/doc-driven-dev-graph/references/context-retrieval-contract.md
@@ -3396,7 +3566,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:134a0f6e69bf71aeb85d84a2ea6370c88ac21b920fa7b7f1d9d5579cf864719f
+  content_hash: sha256:ed9b1033cee5b669951a916da88d731f94a4269bb64038d0f8c5440c79f67125
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/doc-driven-dev-graph/references/delegate-execution-policy.ja.md
@@ -3459,7 +3629,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:27de9f07ad292d8cba9886b33a7f25ad1da721fbbd6ff8b8f16d81da65aef979
+  content_hash: sha256:9832f4d7c297f58bddf17824d8fc3d8c5ea265fb0746bee762fd985efcf884a2
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/doc-driven-dev-graph/references/execution-outcome-contract.md
@@ -3468,7 +3638,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:a7009f9eaabb5fabac316017cc3dc9bf4b6c29a15da1411df30cd67d95624936
+  content_hash: sha256:d0ace8c71c0f7c9603adb252a704b2184c7ef0fd50269fde2443cedb6ba8da15
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/doc-driven-dev-graph/references/execution-store-contract.ja.md
@@ -3738,7 +3908,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:be73fc0e17f64821db1d379dc61fbbeb53f2482e61bd7973eeb892f4bd285dc0
+  content_hash: sha256:0bfc31b1a6f1eb63dddcd683cf20ba4f4d898490295a6bacf0251a7581a2868a
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/doc-maintenance/scripts/migrate_docs.js
@@ -3846,7 +4016,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:49929051df281ea9608a243c3acb63c8adce86b90795f3c55a00e6a6dc05f645
+  content_hash: sha256:0a6e498d2a78bcb3f94f4f429b3b31429839dabbfc432e0b5f82b333d9ba9b3a
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/doubt-driven-development
@@ -4236,6 +4406,24 @@ deployments:
   content_hash: sha256:fe07b07b24b7087403e8d86b1b8f83792f5b41427f8ac4cb6f150ef16f24eab4
 - kind: project-relative
   target: agent-skills
+  value: .agents/skills/humanizer
+  runtime: null
+  scope: project
+  owners:
+  - blader/humanizer/skills/humanizer
+  active_owner: blader/humanizer/skills/humanizer
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/humanizer/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - blader/humanizer/skills/humanizer
+  active_owner: blader/humanizer/skills/humanizer
+  content_hash: sha256:27056f29f711f28d4f397cb2d8df448f96fac1fa52d1cf90da4feee17690ff62
+- kind: project-relative
+  target: agent-skills
   value: .agents/skills/idea-doc
   runtime: null
   scope: project
@@ -4377,7 +4565,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:4352c51694a361c1d0e8378e937bb5f3bfa5c99ca420904958ab81c52055f56f
+  content_hash: sha256:e15facca0993a27cf3cbb712d590656284f71293a3f4c4a4d2de4b6fc22b9c74
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/impl-doc/SKILL.md
@@ -4386,7 +4574,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:c9b67e5e2c1a626d012cce9d4647f3fefbad1f7c7b487202fa86798ec09313ec
+  content_hash: sha256:b5ad197435900d92b6d407d1b500af4cf4ea0225332bc6c0b94c8f7d8fdce45c
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/impl-doc/assets/templates/experiment-log.ja.jsonl
@@ -4764,7 +4952,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:87e94b1b361c0e577bb6b3d6f8d1d7c22f05794ee7d759bd38520fed782c83a1
+  content_hash: sha256:89e86a655192434c41b954c4d10f1b4d4584121927b8e91d06084d3e547cdb99
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/plan-doc/references/plan-conventions.md
@@ -4773,7 +4961,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:c27a2634b09258b6fe41b59c22aca9e71c7becdc5a8cf64243d310461d7eec0d
+  content_hash: sha256:b1311d9fd6a9d72c3f4097afa223729bcbc99b29f6d3554ff257a5f4060a3ea8
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/planning-flow
@@ -5070,7 +5258,7 @@ deployments:
   owners:
   - ./packages/pstack-devin
   active_owner: ./packages/pstack-devin
-  content_hash: sha256:89ad8e96451057605b8398998ff8046da2a299de364cabb0bcf2ecb98e93808f
+  content_hash: sha256:29756783e78373c05473a9b925f63cfee440c38442f8cbb5e4934a350c88ec86
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/setup-pstack-devin/scripts/roles.json
@@ -5079,7 +5267,7 @@ deployments:
   owners:
   - ./packages/pstack-devin
   active_owner: ./packages/pstack-devin
-  content_hash: sha256:b7e75310e8fd3d28a45359aa036172fcefa5f95f689b9ab5f6105a83016ea9c8
+  content_hash: sha256:36b114e7ae30ccf54d468ba1c34ad14563693f0bcadc83fa8ebfa9dcee66a755
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/setup-pstack-devin/scripts/setup.mjs
@@ -5088,7 +5276,7 @@ deployments:
   owners:
   - ./packages/pstack-devin
   active_owner: ./packages/pstack-devin
-  content_hash: sha256:611e4016f09d6551ec0bc5a3956b7ac23bddc769d34d90ccf0edc1be0c059521
+  content_hash: sha256:e16ecb91f3b45d4cbd4dd708dff4e0de000db32035aabdb52120186442cb0bf0
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/skill-discovery-protocol
@@ -5772,7 +5960,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:ed95532778cf618d1ed54aaa118485c0380465be65a8770d90952eb2697b7329
+  content_hash: sha256:1ffe15b7ca8a4236cdde7bbee037a0004cc71ca6f62ef33c11e8b779ba0304a4
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/task-doc/references/task-conventions.md
@@ -5781,7 +5969,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:9f91cf0c5b6bcf1ccf46e1bd5492671e09292a1d18d8942ac729fddf14bcd543
+  content_hash: sha256:46ad7f1ac0c9040462a71b516f4afafc268faa40d9e8334cc41d6a80746d6664
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/test-driven-development
@@ -5817,7 +6005,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:17573d19da605db019cfea5ad314b703bd33b32586209ff261985afb1cd90365
+  content_hash: sha256:134a46db2ed3d4fff9f0eb10044b2f18bbe84f9a7c510cb7d0f453b52a98b2b3
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/test-spec-doc/SKILL.md
@@ -5826,7 +6014,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:b91dcbb4be3e9860e6b371260c5882ba84b6a54b65690a1fb3793c30a2b9efb1
+  content_hash: sha256:0b67014b20e60b45dc2566d3539c2d1343c5b6b2d52139873066cee4fc4dfd2b
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/test-spec-doc/assets/templates/test-spec.ja.md
@@ -6801,6 +6989,42 @@ deployments:
   content_hash: sha256:f1f575e5af5cb7b2a42ce22dc2112190b2834fef7b31fe75bd44cd0af5db0e62
 - kind: project-relative
   target: claude
+  value: .claude/skills/control-cli
+  runtime: null
+  scope: project
+  owners:
+  - cursor/plugins/cursor-team-kit/skills/control-cli
+  active_owner: cursor/plugins/cursor-team-kit/skills/control-cli
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/control-cli/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - cursor/plugins/cursor-team-kit/skills/control-cli
+  active_owner: cursor/plugins/cursor-team-kit/skills/control-cli
+  content_hash: sha256:13ac93e595bbda2000849bdb815d5f2ca03f7c2ca63788c8335f9212b9b422a2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/control-ui
+  runtime: null
+  scope: project
+  owners:
+  - cursor/plugins/cursor-team-kit/skills/control-ui
+  active_owner: cursor/plugins/cursor-team-kit/skills/control-ui
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/control-ui/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - cursor/plugins/cursor-team-kit/skills/control-ui
+  active_owner: cursor/plugins/cursor-team-kit/skills/control-ui
+  content_hash: sha256:410cae25bdb1e5d2323b126abc5047b0213be7fdb0195710213fa8de8a751871
+- kind: project-relative
+  target: claude
   value: .claude/skills/conventional-branch
   runtime: null
   scope: project
@@ -7017,6 +7241,24 @@ deployments:
   content_hash: sha256:4ba41069438cac98792f81a25d132dfad4d3af5cb32edbf5084266b0a4e0d1c6
 - kind: project-relative
   target: claude
+  value: .claude/skills/deslop
+  runtime: null
+  scope: project
+  owners:
+  - cursor/plugins/cursor-team-kit/skills/deslop
+  active_owner: cursor/plugins/cursor-team-kit/skills/deslop
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/deslop/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - cursor/plugins/cursor-team-kit/skills/deslop
+  active_owner: cursor/plugins/cursor-team-kit/skills/deslop
+  content_hash: sha256:2f7b7def74af7ed11f5b44b4d32f0f91fca8c5d1f92bf2171e8d12fd33a0f810
+- kind: project-relative
+  target: claude
   value: .claude/skills/discovery-doc
   runtime: null
   scope: project
@@ -7194,7 +7436,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:7049a0fe838c014da47553f8c2888bb80769354e2268ab9c46ac595e8dd6d596
+  content_hash: sha256:ccdb9b1625edea7e4ab7f2455f4916dbdc28318bb4d5f5dbfba042809c452343
 - kind: project-relative
   target: claude
   value: .claude/skills/doc-driven-dev-graph/references/context-retrieval-contract.md
@@ -7203,7 +7445,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:134a0f6e69bf71aeb85d84a2ea6370c88ac21b920fa7b7f1d9d5579cf864719f
+  content_hash: sha256:ed9b1033cee5b669951a916da88d731f94a4269bb64038d0f8c5440c79f67125
 - kind: project-relative
   target: claude
   value: .claude/skills/doc-driven-dev-graph/references/delegate-execution-policy.ja.md
@@ -7266,7 +7508,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:27de9f07ad292d8cba9886b33a7f25ad1da721fbbd6ff8b8f16d81da65aef979
+  content_hash: sha256:9832f4d7c297f58bddf17824d8fc3d8c5ea265fb0746bee762fd985efcf884a2
 - kind: project-relative
   target: claude
   value: .claude/skills/doc-driven-dev-graph/references/execution-outcome-contract.md
@@ -7275,7 +7517,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:a7009f9eaabb5fabac316017cc3dc9bf4b6c29a15da1411df30cd67d95624936
+  content_hash: sha256:d0ace8c71c0f7c9603adb252a704b2184c7ef0fd50269fde2443cedb6ba8da15
 - kind: project-relative
   target: claude
   value: .claude/skills/doc-driven-dev-graph/references/execution-store-contract.ja.md
@@ -7545,7 +7787,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:be73fc0e17f64821db1d379dc61fbbeb53f2482e61bd7973eeb892f4bd285dc0
+  content_hash: sha256:0bfc31b1a6f1eb63dddcd683cf20ba4f4d898490295a6bacf0251a7581a2868a
 - kind: project-relative
   target: claude
   value: .claude/skills/doc-maintenance/scripts/migrate_docs.js
@@ -7653,7 +7895,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:49929051df281ea9608a243c3acb63c8adce86b90795f3c55a00e6a6dc05f645
+  content_hash: sha256:0a6e498d2a78bcb3f94f4f429b3b31429839dabbfc432e0b5f82b333d9ba9b3a
 - kind: project-relative
   target: claude
   value: .claude/skills/doubt-driven-development
@@ -8043,6 +8285,24 @@ deployments:
   content_hash: sha256:fe07b07b24b7087403e8d86b1b8f83792f5b41427f8ac4cb6f150ef16f24eab4
 - kind: project-relative
   target: claude
+  value: .claude/skills/humanizer
+  runtime: null
+  scope: project
+  owners:
+  - blader/humanizer/skills/humanizer
+  active_owner: blader/humanizer/skills/humanizer
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/humanizer/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - blader/humanizer/skills/humanizer
+  active_owner: blader/humanizer/skills/humanizer
+  content_hash: sha256:27056f29f711f28d4f397cb2d8df448f96fac1fa52d1cf90da4feee17690ff62
+- kind: project-relative
+  target: claude
   value: .claude/skills/idea-doc
   runtime: null
   scope: project
@@ -8184,7 +8444,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:4352c51694a361c1d0e8378e937bb5f3bfa5c99ca420904958ab81c52055f56f
+  content_hash: sha256:e15facca0993a27cf3cbb712d590656284f71293a3f4c4a4d2de4b6fc22b9c74
 - kind: project-relative
   target: claude
   value: .claude/skills/impl-doc/SKILL.md
@@ -8193,7 +8453,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:c9b67e5e2c1a626d012cce9d4647f3fefbad1f7c7b487202fa86798ec09313ec
+  content_hash: sha256:b5ad197435900d92b6d407d1b500af4cf4ea0225332bc6c0b94c8f7d8fdce45c
 - kind: project-relative
   target: claude
   value: .claude/skills/impl-doc/assets/templates/experiment-log.ja.jsonl
@@ -8571,7 +8831,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:87e94b1b361c0e577bb6b3d6f8d1d7c22f05794ee7d759bd38520fed782c83a1
+  content_hash: sha256:89e86a655192434c41b954c4d10f1b4d4584121927b8e91d06084d3e547cdb99
 - kind: project-relative
   target: claude
   value: .claude/skills/plan-doc/references/plan-conventions.md
@@ -8580,7 +8840,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:c27a2634b09258b6fe41b59c22aca9e71c7becdc5a8cf64243d310461d7eec0d
+  content_hash: sha256:b1311d9fd6a9d72c3f4097afa223729bcbc99b29f6d3554ff257a5f4060a3ea8
 - kind: project-relative
   target: claude
   value: .claude/skills/planning-flow
@@ -8877,7 +9137,7 @@ deployments:
   owners:
   - ./packages/pstack-devin
   active_owner: ./packages/pstack-devin
-  content_hash: sha256:89ad8e96451057605b8398998ff8046da2a299de364cabb0bcf2ecb98e93808f
+  content_hash: sha256:29756783e78373c05473a9b925f63cfee440c38442f8cbb5e4934a350c88ec86
 - kind: project-relative
   target: claude
   value: .claude/skills/setup-pstack-devin/scripts/roles.json
@@ -8886,7 +9146,7 @@ deployments:
   owners:
   - ./packages/pstack-devin
   active_owner: ./packages/pstack-devin
-  content_hash: sha256:b7e75310e8fd3d28a45359aa036172fcefa5f95f689b9ab5f6105a83016ea9c8
+  content_hash: sha256:36b114e7ae30ccf54d468ba1c34ad14563693f0bcadc83fa8ebfa9dcee66a755
 - kind: project-relative
   target: claude
   value: .claude/skills/setup-pstack-devin/scripts/setup.mjs
@@ -8895,7 +9155,7 @@ deployments:
   owners:
   - ./packages/pstack-devin
   active_owner: ./packages/pstack-devin
-  content_hash: sha256:611e4016f09d6551ec0bc5a3956b7ac23bddc769d34d90ccf0edc1be0c059521
+  content_hash: sha256:e16ecb91f3b45d4cbd4dd708dff4e0de000db32035aabdb52120186442cb0bf0
 - kind: project-relative
   target: claude
   value: .claude/skills/skill-discovery-protocol
@@ -9579,7 +9839,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:ed95532778cf618d1ed54aaa118485c0380465be65a8770d90952eb2697b7329
+  content_hash: sha256:1ffe15b7ca8a4236cdde7bbee037a0004cc71ca6f62ef33c11e8b779ba0304a4
 - kind: project-relative
   target: claude
   value: .claude/skills/task-doc/references/task-conventions.md
@@ -9588,7 +9848,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:9f91cf0c5b6bcf1ccf46e1bd5492671e09292a1d18d8942ac729fddf14bcd543
+  content_hash: sha256:46ad7f1ac0c9040462a71b516f4afafc268faa40d9e8334cc41d6a80746d6664
 - kind: project-relative
   target: claude
   value: .claude/skills/test-driven-development
@@ -9624,7 +9884,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:17573d19da605db019cfea5ad314b703bd33b32586209ff261985afb1cd90365
+  content_hash: sha256:134a46db2ed3d4fff9f0eb10044b2f18bbe84f9a7c510cb7d0f453b52a98b2b3
 - kind: project-relative
   target: claude
   value: .claude/skills/test-spec-doc/SKILL.md
@@ -9633,7 +9893,7 @@ deployments:
   owners:
   - ./packages/doc-driven-dev
   active_owner: ./packages/doc-driven-dev
-  content_hash: sha256:b91dcbb4be3e9860e6b371260c5882ba84b6a54b65690a1fb3793c30a2b9efb1
+  content_hash: sha256:0b67014b20e60b45dc2566d3539c2d1343c5b6b2d52139873066cee4fc4dfd2b
 - kind: project-relative
   target: claude
   value: .claude/skills/test-spec-doc/assets/templates/test-spec.ja.md

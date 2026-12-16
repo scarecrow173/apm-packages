@@ -17,6 +17,7 @@ devDependencies:
   - ./packages/steer-enterprise-web-research
   - ./packages/doc-driven-dev
   - ./packages/japanese-tech-writing
+  - ./packages/humanizer
   - ./packages/github-issue-handoff
   - ./packages/github-automation
   - ./packages/security-governance
@@ -84,6 +85,11 @@ marketplace:
     category: documentation
     source: scarecrow173/apm-packages
     subdir: packages/japanese-tech-writing
+
+  - name: humanizer
+    category: documentation
+    source: scarecrow173/apm-packages
+    subdir: packages/humanizer
 
   - name: github-issue-handoff
     category: automation

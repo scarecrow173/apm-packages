@@ -2,9 +2,9 @@
 
 このリポジトリは、skill、agent、prompt、instruction など複数の APM パッケージを一元管理するマーケットプレイスインデックスです。
 
-また、次の 2 つの aggregator package も公開します:
+また、複数 package を束ねる次の 2 つの aggregator bundle も公開します:
 
-- `basic-dev-foundation`: 基礎的な APM と workflow helper をまとめた bundle
+- `basic-dev-foundation`: 基礎的な APM、Git workflow、writing helper をまとめた bundle
 - `recommended-dev-suite`: このリポジトリの上位 workflow package を追加した広めの bundle
 
 ## 環境アクティベート（作業開始前に必須）
