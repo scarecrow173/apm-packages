@@ -1,6 +1,6 @@
 name: basic-dev-foundation
 version: 0.1.0
-description: Git workflow management and foundational APM package.
+description: Foundational APM package for Git workflow and technical writing support.
 author: Akiyoshi Koyama
 license: MIT
 targets:
@@ -12,6 +12,8 @@ targets:
   - agent-skills
 dependencies:
   apm:
+    - ../japanese-tech-writing
+    - ../humanizer
     - microsoft/apm/packages/apm-guide#main
     - github/awesome-copilot/skills/git-commit#main
     - github/awesome-copilot/skills/conventional-branch#main

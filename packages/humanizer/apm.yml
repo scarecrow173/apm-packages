@@ -1,0 +1,17 @@
+name: humanizer
+version: 0.1.0
+description: English prose humanizing skill provided by blader/humanizer.
+author: Akiyoshi Koyama
+license: MIT
+targets:
+  - codex
+  - copilot
+  - cursor
+  - claude
+  - windsurf
+  - agent-skills
+dependencies:
+  apm:
+    - git: https://github.com/blader/humanizer.git
+      path: skills/humanizer
+      alias: humanizer
